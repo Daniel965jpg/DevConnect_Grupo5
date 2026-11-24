@@ -33,13 +33,19 @@ if (isset($_SESSION['usuario'])) {
 <header>
     <nav>
         <a href="foro.php">DevConnect</a>
+        <!-- Enlaces públicos: se ven con y sin sesión -->
         <a href="foro.php">Foro</a>
+        <a href="usuarios.php">Usuarios</a>
 
         <?php if ($usuario_header) { ?>
-            <img src="<?php echo $foto_header; ?>" alt="Foto de perfil" width="40" height="40">
-            <!-- El username se guardó pasando por limpiarDato(), así que ya está escapado -->
-            <span><?php echo $usuario_header['username']; ?></span>
+            <!-- Enlaces privados: solo con sesión iniciada -->
             <a href="mis_preguntas.php">Mis preguntas</a>
+            <a href="chat.php">Chat</a>
+            <a href="perfil.php">
+                <img src="<?php echo $foto_header; ?>" alt="Foto de perfil" width="40" height="40">
+                <!-- El username se guardó pasando por limpiarDato(), así que ya está escapado -->
+                <span><?php echo $usuario_header['username']; ?></span>
+            </a>
             <a href="../procs/logout.php">Cerrar sesión</a>
         <?php } else { ?>
             <!-- popovertarget abre el div con id="modal-login" sin necesidad de JavaScript -->
