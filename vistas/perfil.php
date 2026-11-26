@@ -131,21 +131,21 @@ try {
     }
     ?>
 
-    <main>
+    <main class="contenedor-principal">
         <?php
         if (isset($_SESSION['error'])) {
-            echo "<div class='mensaje-aviso mensaje-aviso-error'>" . $_SESSION['error'] . "</div>";
+            echo "<div class='aviso aviso-error'>" . $_SESSION['error'] . "</div>";
             unset($_SESSION['error']);
         }
         if (isset($_SESSION['exito'])) {
-            echo "<div class='mensaje-aviso mensaje-aviso-exito'>" . $_SESSION['exito'] . "</div>";
+            echo "<div class='aviso aviso-exito'>" . $_SESSION['exito'] . "</div>";
             unset($_SESSION['exito']);
         }
         ?>
 
         <!-- DATOS DEL USUARIO -->
-        <section>
-            <img src="<?php echo $foto_perfil; ?>" alt="Foto de <?php echo $perfil['username']; ?>" width="120" height="120">
+        <section class="cabecera-perfil">
+            <img src="<?php echo $foto_perfil; ?>" alt="Foto de <?php echo $perfil['username']; ?>" class="foto-perfil" width="120" height="120">
             <h1><?php echo $perfil['username']; ?></h1>
             <p><?php echo $perfil['nom_real']; ?></p>
             <?php if ($es_mio) { ?>
@@ -160,50 +160,50 @@ try {
                 <h2>Amistad</h2>
 
                 <?php if (!$amistad) { ?>
-                    <form action="../procs/amistad_gestion.php" method="POST">
+                    <form action="../procs/amistad_gestion.php" method="POST" class="grupo-botones">
                         <input type="hidden" name="id_usuario" value="<?php echo $perfil['id_usuario']; ?>">
                         <input type="hidden" name="origen" value="perfil">
-                        <button type="submit" name="accion" value="enviar">Enviar solicitud</button>
-                        <button type="submit" name="accion" value="bloquear">Bloquear</button>
+                        <button type="submit" name="accion" value="enviar" class="boton boton-primario">Enviar solicitud</button>
+                        <button type="submit" name="accion" value="bloquear" class="boton boton-peligro">Bloquear</button>
                     </form>
 
                 <?php } elseif ($amistad['estado'] == 'aceptada') { ?>
                     <p>Sois amigos. <a href="chat.php?usuario=<?php echo $perfil['id_usuario']; ?>#fin">Abrir chat</a></p>
-                    <form action="../procs/amistad_gestion.php" method="POST">
+                    <form action="../procs/amistad_gestion.php" method="POST" class="grupo-botones">
                         <input type="hidden" name="id_usuario" value="<?php echo $perfil['id_usuario']; ?>">
                         <input type="hidden" name="origen" value="perfil">
-                        <button type="submit" name="accion" value="eliminar">Eliminar amigo</button>
-                        <button type="submit" name="accion" value="bloquear">Bloquear</button>
+                        <button type="submit" name="accion" value="eliminar" class="boton boton-secundario">Eliminar amigo</button>
+                        <button type="submit" name="accion" value="bloquear" class="boton boton-peligro">Bloquear</button>
                     </form>
 
                 <?php } elseif ($amistad['estado'] == 'pendiente' && $amistad['id_solicitante'] == $mi_id) { ?>
                     <!-- La he enviado yo: puedo cancelarla (eliminar borra la fila) -->
                     <p>Solicitud enviada, pendiente de respuesta.</p>
-                    <form action="../procs/amistad_gestion.php" method="POST">
+                    <form action="../procs/amistad_gestion.php" method="POST" class="grupo-botones">
                         <input type="hidden" name="id_usuario" value="<?php echo $perfil['id_usuario']; ?>">
                         <input type="hidden" name="origen" value="perfil">
-                        <button type="submit" name="accion" value="eliminar">Cancelar solicitud</button>
-                        <button type="submit" name="accion" value="bloquear">Bloquear</button>
+                        <button type="submit" name="accion" value="eliminar" class="boton boton-secundario">Cancelar solicitud</button>
+                        <button type="submit" name="accion" value="bloquear" class="boton boton-peligro">Bloquear</button>
                     </form>
 
                 <?php } elseif ($amistad['estado'] == 'pendiente') { ?>
                     <!-- Me la ha enviado él/ella -->
                     <p>Te ha enviado una solicitud de amistad.</p>
-                    <form action="../procs/amistad_gestion.php" method="POST">
+                    <form action="../procs/amistad_gestion.php" method="POST" class="grupo-botones">
                         <input type="hidden" name="id_usuario" value="<?php echo $perfil['id_usuario']; ?>">
                         <input type="hidden" name="origen" value="perfil">
-                        <button type="submit" name="accion" value="aceptar">Aceptar</button>
-                        <button type="submit" name="accion" value="rechazar">Rechazar</button>
-                        <button type="submit" name="accion" value="bloquear">Bloquear</button>
+                        <button type="submit" name="accion" value="aceptar" class="boton boton-primario">Aceptar</button>
+                        <button type="submit" name="accion" value="rechazar" class="boton boton-secundario">Rechazar</button>
+                        <button type="submit" name="accion" value="bloquear" class="boton boton-peligro">Bloquear</button>
                     </form>
 
                 <?php } elseif ($amistad['id_solicitante'] == $mi_id) { ?>
                     <!-- Bloqueado por mí: en amistades el que bloquea queda como id_solicitante -->
                     <p>Has bloqueado a este usuario.</p>
-                    <form action="../procs/amistad_gestion.php" method="POST">
+                    <form action="../procs/amistad_gestion.php" method="POST" class="grupo-botones">
                         <input type="hidden" name="id_usuario" value="<?php echo $perfil['id_usuario']; ?>">
                         <input type="hidden" name="origen" value="perfil">
-                        <button type="submit" name="accion" value="eliminar">Desbloquear</button>
+                        <button type="submit" name="accion" value="eliminar" class="boton boton-secundario">Desbloquear</button>
                     </form>
 
                 <?php } else { ?>
@@ -220,15 +220,15 @@ try {
                 <?php if (count($solicitudes) == 0) { ?>
                     <p>No tienes solicitudes pendientes.</p>
                 <?php } ?>
-                <ul>
+                <ul class="lista-tarjetas">
                     <?php foreach ($solicitudes as $solicitud) { ?>
                         <li>
                             <a href="perfil.php?id=<?php echo $solicitud['id_usuario']; ?>"><?php echo $solicitud['username']; ?></a>
-                            <form action="../procs/amistad_gestion.php" method="POST">
+                            <form action="../procs/amistad_gestion.php" method="POST" class="grupo-botones">
                                 <input type="hidden" name="id_usuario" value="<?php echo $solicitud['id_usuario']; ?>">
                                 <input type="hidden" name="origen" value="perfil">
-                                <button type="submit" name="accion" value="aceptar">Aceptar</button>
-                                <button type="submit" name="accion" value="rechazar">Rechazar</button>
+                                <button type="submit" name="accion" value="aceptar" class="boton boton-primario">Aceptar</button>
+                                <button type="submit" name="accion" value="rechazar" class="boton boton-secundario">Rechazar</button>
                             </form>
                         </li>
                     <?php } ?>
@@ -240,7 +240,7 @@ try {
                 <?php if (count($amigos) == 0) { ?>
                     <p>Todavía no tienes amigos. Búscalos en <a href="usuarios.php">Usuarios</a>.</p>
                 <?php } ?>
-                <ul>
+                <ul class="lista-tarjetas">
                     <?php foreach ($amigos as $amigo) { ?>
                         <li>
                             <a href="perfil.php?id=<?php echo $amigo['id_usuario']; ?>"><?php echo $amigo['username']; ?></a>
@@ -252,7 +252,7 @@ try {
 
             <section>
                 <h2>Editar mis datos</h2>
-                <form action="../procs/perfil_editar.php" method="POST" enctype="multipart/form-data">
+                <form action="../procs/perfil_editar.php" method="POST" enctype="multipart/form-data" class="formulario">
                     <!-- Tamaño máximo de la foto: 2 MB (se vuelve a comprobar en el servidor) -->
                     <input type="hidden" name="MAX_FILE_SIZE" value="2097152">
 
@@ -268,7 +268,7 @@ try {
                     <label for="foto">Nueva foto de perfil (opcional: jpg, jpeg, png o gif)</label>
                     <input type="file" id="foto" name="foto" accept=".jpg,.jpeg,.png,.gif">
 
-                    <button type="submit">Guardar cambios</button>
+                    <button type="submit" class="boton boton-primario">Guardar cambios</button>
                 </form>
             </section>
         <?php } ?>
@@ -279,19 +279,20 @@ try {
             <?php if (count($preguntas) == 0) { ?>
                 <p>Todavía no ha publicado ninguna pregunta.</p>
             <?php } ?>
-            <ul>
+            <ul class="lista-tarjetas">
                 <?php foreach ($preguntas as $pregunta) { ?>
                     <li>
                         <a href="pregunta.php?id=<?php echo $pregunta['id_pregunta']; ?>"><?php echo $pregunta['titulo']; ?></a>
                         · <?php echo $pregunta['categoria']; ?>
                         · <?php echo date('d/m/Y', strtotime($pregunta['fecha_publicacion'])); ?>
                         <?php if ($pregunta['resuelta'] > 0) { ?>
-                            · <strong>Resuelta</strong>
+                            · <span class="etiqueta-solucion">Resuelta</span>
                         <?php } ?>
                     </li>
                 <?php } ?>
             </ul>
         </section>
     </main>
+    <?php require_once 'componentes/widget_chat.php'; ?>
 </body>
 </html>

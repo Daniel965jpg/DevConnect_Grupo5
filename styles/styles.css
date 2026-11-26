@@ -1,0 +1,829 @@
+/* =====================================================================
+   Índice:
+   1. Variables y base
+   2. Cabecera y barra de navegación
+   3. Contenedor y títulos
+   4. Botones
+   5. Avisos
+   6. Formularios
+   7. Foro: tarjetas, etiquetas y paginación
+   8. Pregunta: respuestas y adjuntos
+   9. Usuarios y perfil
+   10. Chat y widget flotante
+   11. Modal de login
+   12. Código (pre / code)
+   13. Móvil
+   ===================================================================== */
+
+/* ---------- 1. VARIABLES Y BASE ---------- */
+:root {
+    --fondo: #f5f7fb;
+    --superficie: #ffffff;
+    --borde: #dde3ee;
+    --texto: #1f2937;
+    --texto-suave: #6b7280;
+    --titulo: #0b1f4d;
+    --azul: #1e40af;
+    --azul-medio: #3b82f6;
+    --cian: #06b6d4;
+    --degradado: linear-gradient(135deg, #1e40af 0%, #3b82f6 55%, #06b6d4 100%);
+    --rojo: #b91c1c;
+    --verde: #15803d;
+    --sombra: 0 2px 8px rgba(11, 31, 77, 0.08);
+    --radio: 10px;
+    --fuente-codigo: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.55;
+}
+
+a {
+    color: var(--azul);
+}
+
+a:hover {
+    color: var(--azul-medio);
+}
+
+img {
+    max-width: 100%;
+}
+
+/* ---------- 2. CABECERA Y BARRA DE NAVEGACIÓN ---------- */
+.cabecera-sitio {
+    background: var(--degradado);
+    box-shadow: var(--sombra);
+}
+
+.barra-navegacion {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0.75rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+}
+
+.barra-navegacion a {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.barra-navegacion a:hover {
+    text-decoration: underline;
+}
+
+/* Logo <DevConnect/>: los símbolos salen del CSS, el texto sigue siendo "DevConnect" */
+.logo-marca {
+    font-family: var(--fuente-codigo);
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-right: 0.5rem;
+}
+
+.logo-marca::before {
+    content: "<";
+    color: #a5f3fc;
+}
+
+.logo-marca::after {
+    content: "/>";
+    color: #a5f3fc;
+}
+
+.logo-marca:hover {
+    text-decoration: none;
+}
+
+.enlace-perfil {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
+.enlace-perfil img {
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    object-fit: cover;
+}
+
+.boton-iniciar-sesion {
+    margin-left: auto;
+    background: #ffffff;
+    color: var(--azul);
+    border: none;
+    border-radius: 999px;
+    padding: 0.5rem 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.boton-iniciar-sesion:hover {
+    background: #e0f2fe;
+}
+
+.barra-navegacion .boton-cerrar-sesion {
+    border: 1px solid #ffffff;
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+}
+
+.barra-navegacion .boton-cerrar-sesion:hover {
+    background: rgba(255, 255, 255, 0.2);
+    text-decoration: none;
+}
+
+/* ---------- 3. CONTENEDOR Y TÍTULOS ---------- */
+.contenedor-principal {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 6rem;
+}
+
+h1, h2, h3 {
+    color: var(--titulo);
+    line-height: 1.25;
+}
+
+h1 {
+    font-size: 1.9rem;
+    margin: 0.5rem 0 1rem;
+}
+
+h2 {
+    font-size: 1.3rem;
+}
+
+.contenedor-principal > section {
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--sombra);
+}
+
+.contenedor-principal > section h2 {
+    margin-top: 0;
+}
+
+/* ---------- 4. BOTONES ---------- */
+/* Todos los <button> son primarios por defecto; las variantes los cambian */
+button,
+.boton {
+    display: inline-block;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    background: var(--degradado);
+    color: #ffffff;
+}
+
+button:hover,
+.boton:hover {
+    filter: brightness(1.1);
+    color: #ffffff;
+}
+
+.boton-primario {
+    background: var(--degradado);
+    color: #ffffff;
+}
+
+.boton-secundario {
+    background: var(--superficie);
+    color: var(--azul);
+    border-color: var(--azul-medio);
+}
+
+.boton-secundario:hover {
+    background: #eff6ff;
+    color: var(--azul);
+    filter: none;
+}
+
+.boton-peligro {
+    background: var(--superficie);
+    color: var(--rojo);
+    border-color: var(--rojo);
+}
+
+.boton-peligro:hover {
+    background: var(--rojo);
+    color: #ffffff;
+    filter: none;
+}
+
+/* Botón suelto de la página (Hacer una pregunta, Volver al foro...): separado del contenido */
+.contenedor-principal > .boton {
+    margin-bottom: 1rem;
+}
+
+/* Grupo de botones (formularios o contenedores con varios botones/enlaces): en fila, con hueco y que salten de línea */
+.grupo-botones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.grupo-botones button,
+.grupo-botones .boton {
+    margin: 0;
+}
+
+form.grupo-botones {
+    margin: 0.5rem 0;
+}
+
+.boton-pequeno {
+    padding: 0.15rem 0.6rem;
+    font-size: 0.85rem;
+}
+
+/* ---------- 5. AVISOS ---------- */
+.aviso {
+    border-radius: 8px;
+    border-left: 5px solid;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.aviso-error {
+    background: #fef2f2;
+    border-color: var(--rojo);
+    color: #7f1d1d;
+}
+
+.aviso-exito {
+    background: #f0fdf4;
+    border-color: var(--verde);
+    color: #14532d;
+}
+
+.aviso-info {
+    background: #eff6ff;
+    border-color: var(--azul-medio);
+    color: var(--azul);
+}
+
+/* ---------- 6. FORMULARIOS ---------- */
+label {
+    display: block;
+    font-weight: 600;
+    color: var(--titulo);
+    margin: 0.75rem 0 0.25rem;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+select,
+textarea {
+    width: 100%;
+    font: inherit;
+    color: var(--texto);
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+}
+
+input[type="file"] {
+    max-width: 100%;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid var(--azul-medio);
+    border-color: var(--azul-medio);
+}
+
+textarea {
+    font-family: var(--fuente-codigo);
+    font-size: 0.95rem;
+    resize: vertical;
+}
+
+fieldset {
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    margin: 0.75rem 0;
+}
+
+fieldset label {
+    font-weight: 400;
+    margin: 0.25rem 0;
+}
+
+.formulario button {
+    margin-top: 1rem;
+    margin-right: 0.5rem;
+}
+
+/* Buscador y filtros en una fila */
+.formulario-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0;
+    padding: 0.75rem;
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+}
+
+.formulario-filtros input[type="text"] {
+    flex: 1 1 14rem;
+    width: auto;
+}
+
+.formulario-filtros select {
+    flex: 0 1 12rem;
+    width: auto;
+}
+
+/* ---------- 7. FORO: TARJETAS, ETIQUETAS Y PAGINACIÓN ---------- */
+.tarjeta-pregunta {
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-left: 4px solid var(--azul-medio);
+    border-radius: var(--radio);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--sombra);
+}
+
+.tarjeta-pregunta h1,
+.tarjeta-pregunta h2 {
+    margin: 0 0 0.25rem;
+}
+
+.tarjeta-pregunta h2 a {
+    color: var(--titulo);
+    text-decoration: none;
+}
+
+.tarjeta-pregunta h2 a:hover {
+    color: var(--azul-medio);
+}
+
+.tarjeta-pregunta p {
+    margin: 0.25rem 0;
+    color: var(--texto-suave);
+}
+
+.etiqueta-categoria,
+.etiqueta-solucion,
+.etiqueta-pendiente {
+    display: inline-block;
+    font-family: var(--fuente-codigo);
+    font-size: 0.8rem;
+    border-radius: 999px;
+    padding: 0.1rem 0.6rem;
+}
+
+.etiqueta-categoria {
+    background: #dbeafe;
+    color: var(--azul);
+}
+
+.etiqueta-solucion {
+    background: #dcfce7;
+    color: var(--verde);
+    font-weight: 700;
+}
+
+.etiqueta-pendiente {
+    background: #f3f4f6;
+    color: var(--texto-suave);
+}
+
+.acciones-pregunta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.acciones-pregunta form {
+    margin: 0;
+}
+
+.paginacion {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+    margin: 1.5rem 0;
+}
+
+.paginacion a,
+.paginacion .pagina-actual {
+    min-width: 2.2rem;
+    text-align: center;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    background: var(--superficie);
+    text-decoration: none;
+}
+
+.paginacion a:hover {
+    border-color: var(--azul-medio);
+    background: #eff6ff;
+}
+
+.paginacion .pagina-actual {
+    background: var(--degradado);
+    border-color: transparent;
+    color: #ffffff;
+}
+
+/* ---------- 8. PREGUNTA: RESPUESTAS Y ADJUNTOS ---------- */
+.respuesta {
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.respuesta-solucion {
+    border: 2px solid var(--verde);
+    background: #f0fdf4;
+}
+
+.respuesta-solucion .etiqueta-solucion {
+    background: var(--verde);
+    color: #ffffff;
+}
+
+.lista-adjuntos {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0;
+}
+
+.lista-adjuntos li::before {
+    content: "📎 ";
+}
+
+/* ---------- 9. USUARIOS Y PERFIL ---------- */
+.lista-tarjetas {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.lista-tarjetas li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--borde);
+}
+
+.lista-tarjetas li:last-child {
+    border-bottom: none;
+}
+
+.tarjeta-usuario {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--superficie);
+    border: 1px solid var(--borde) !important;
+    border-radius: var(--radio);
+    padding: 0.75rem 1rem !important;
+    margin-bottom: 0.6rem;
+}
+
+.tarjeta-usuario form {
+    margin: 0 0 0 auto;
+}
+
+.foto-usuario,
+.foto-perfil {
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--borde);
+}
+
+.cabecera-perfil {
+    text-align: center;
+}
+
+.cabecera-perfil h1 {
+    margin-bottom: 0;
+}
+
+.contenedor-principal form button + button {
+    margin-left: 0.4rem;
+}
+
+/* ---------- 10. CHAT Y WIDGET FLOTANTE ---------- */
+.pagina-chat {
+    display: grid;
+    grid-template-columns: 16rem 1fr;
+    gap: 0 1.25rem;
+    align-items: start;
+}
+
+.pagina-chat > h1,
+.pagina-chat > .aviso {
+    grid-column: 1 / -1;
+}
+
+.lista-amigos {
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    padding: 0.75rem 1rem;
+    box-shadow: var(--sombra);
+}
+
+.lista-amigos h2 {
+    margin-top: 0;
+}
+
+.lista-amigos ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.lista-amigos li a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--texto);
+}
+
+.lista-amigos li a:hover {
+    background: #eff6ff;
+}
+
+.lista-amigos img {
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.conversacion {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.mensaje {
+    max-width: 75%;
+    padding: 0.5rem 0.9rem;
+    border-radius: 14px;
+    border: 1px solid var(--borde);
+    background: var(--superficie);
+}
+
+.mensaje p {
+    margin: 0.2rem 0;
+}
+
+.mensaje form {
+    margin: 0.25rem 0 0;
+}
+
+.mensaje-mio {
+    align-self: flex-end;
+    background: #dbeafe;
+    border-color: #bfdbfe;
+    border-bottom-right-radius: 4px;
+}
+
+.mensaje-otro {
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+}
+
+.mensaje p:first-child {
+    font-size: 0.8rem;
+    color: var(--texto-suave);
+}
+
+/* Widget flotante abajo a la derecha, sin JavaScript (<details> / <summary>) */
+.widget-chat {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    width: 19rem;
+    max-width: calc(100vw - 2rem);
+    z-index: 50;
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    box-shadow: 0 6px 20px rgba(11, 31, 77, 0.25);
+}
+
+.widget-chat summary {
+    cursor: pointer;
+    padding: 0.7rem 1rem;
+    border-radius: var(--radio);
+    background: var(--degradado);
+    color: #ffffff;
+    font-weight: 600;
+    list-style: none;
+}
+
+.widget-chat summary::-webkit-details-marker {
+    display: none;
+}
+
+.widget-chat > details[open] > summary {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.widget-chat > details > ul {
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    max-height: 18rem;
+    overflow-y: auto;
+}
+
+.widget-chat > details > p,
+.widget-chat > details > a {
+    display: block;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+.widget-chat li {
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--borde);
+}
+
+.widget-chat li p {
+    margin: 0.1rem 0;
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+    overflow-wrap: anywhere;
+}
+
+.widget-chat li span {
+    font-size: 0.8rem;
+    color: var(--rojo);
+    font-weight: 600;
+}
+
+.widget-chat li details summary {
+    background: none;
+    color: var(--azul);
+    padding: 0.2rem 0;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.widget-chat textarea {
+    font-size: 0.85rem;
+    margin-bottom: 0.3rem;
+}
+
+/* ---------- 11. MODALES DE LOGIN Y REGISTRO (popover) ---------- */
+/* Dos popover independientes con el mismo aspecto: uno de login y otro de registro */
+#modal-login,
+#modal-registro {
+    width: min(440px, 92vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    margin: auto;
+    padding: 1.25rem 1.5rem;
+    background: var(--superficie);
+    color: var(--texto);
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(11, 31, 77, 0.35);
+}
+
+#modal-login::backdrop,
+#modal-registro::backdrop {
+    background: rgba(11, 31, 77, 0.55);
+    backdrop-filter: blur(2px);
+}
+
+/* Cuando el registro está abierto, el login (que queda debajo) se oculta para que no se vean dos modales a la vez */
+#modal-login:has(~ #modal-registro:popover-open) {
+    visibility: hidden;
+}
+
+#modal-login:has(~ #modal-registro:popover-open)::backdrop {
+    background: transparent;
+    backdrop-filter: none;
+}
+
+#modal-login h2,
+#modal-registro h2 {
+    margin-top: 0;
+}
+
+#modal-login form,
+#modal-registro form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+#modal-login .grupo-botones,
+#modal-registro .grupo-botones {
+    margin-top: 0.75rem;
+}
+
+/* Fila superior con el botón Cerrar a la derecha */
+.grupo-botones-modal {
+    justify-content: flex-end;
+}
+
+#modal-login .grupo-botones-modal,
+#modal-registro .grupo-botones-modal {
+    margin-top: 0;
+}
+
+/* ---------- 12. CÓDIGO ---------- */
+pre,
+code {
+    font-family: var(--fuente-codigo);
+}
+
+pre {
+    max-width: 100%;
+    overflow-x: auto;
+    background: #0b1f4d;
+    color: #e0f2fe;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+}
+
+code {
+    max-width: 100%;
+    overflow-x: auto;
+    background: #e0e7ff;
+    color: var(--titulo);
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+}
+
+pre code {
+    background: none;
+    color: inherit;
+    padding: 0;
+}
+
+/* ---------- 13. MÓVIL ---------- */
+@media (max-width: 700px) {
+    .pagina-chat {
+        grid-template-columns: 1fr;
+    }
+
+    .mensaje {
+        max-width: 92%;
+    }
+
+    #modal-login,
+    #modal-registro {
+        padding: 1rem;
+        max-height: 85vh;
+    }
+
+    #modal-login .grupo-botones:not(.grupo-botones-modal) .boton,
+    #modal-registro .grupo-botones:not(.grupo-botones-modal) .boton {
+        flex: 1 1 100%;
+        text-align: center;
+    }
+
+    .enlace-perfil,
+    .boton-iniciar-sesion {
+        margin-left: 0;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+    }
+}

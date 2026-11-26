@@ -86,7 +86,7 @@ if (isset($_SESSION['usuario'])) {
                 }
                 ?>
                 <li>
-                    <a href="chat.php?usuario=<?php echo $amigo_widget['id_usuario']; ?>#fin">
+                    <a href="../procs/chat_leer.php?usuario=<?php echo $amigo_widget['id_usuario']; ?>">
                         <strong><?php echo $amigo_widget['username']; ?></strong>
                     </a>
                     <?php if ($amigo_widget['no_leidos'] > 0) { ?>
