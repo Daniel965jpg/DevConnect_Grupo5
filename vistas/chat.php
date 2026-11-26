@@ -112,14 +112,14 @@ if (isset($_GET['usuario'])) {
 <body>
     <?php require_once 'componentes/header.php'; ?>
 
-    <main>
+    <main class="contenedor-principal pagina-chat">
         <?php
         if (isset($_SESSION['error'])) {
-            echo "<div class='mensaje-aviso mensaje-aviso-error'>" . $_SESSION['error'] . "</div>";
+            echo "<div class='aviso aviso-error'>" . $_SESSION['error'] . "</div>";
             unset($_SESSION['error']);
         }
         if (isset($_SESSION['exito'])) {
-            echo "<div class='mensaje-aviso mensaje-aviso-exito'>" . $_SESSION['exito'] . "</div>";
+            echo "<div class='aviso aviso-exito'>" . $_SESSION['exito'] . "</div>";
             unset($_SESSION['exito']);
         }
         ?>
@@ -127,7 +127,7 @@ if (isset($_GET['usuario'])) {
         <h1>Chat</h1>
 
         <!-- LISTA DE AMIGOS -->
-        <aside>
+        <aside class="lista-amigos">
             <h2>Mis amigos</h2>
             <?php if (count($amigos) == 0) { ?>
                 <p>Todavía no tienes amigos. Búscalos en <a href="usuarios.php">Usuarios</a>.</p>
@@ -142,7 +142,8 @@ if (isset($_GET['usuario'])) {
                     }
                     ?>
                     <li>
-                        <a href="chat.php?usuario=<?php echo $fila_amigo['id_usuario']; ?>">
+                        <!-- Pasa por un proceso que marca como leídos sus mensajes y vuelve aquí -->
+                        <a href="../procs/chat_leer.php?usuario=<?php echo $fila_amigo['id_usuario']; ?>">
                             <img src="<?php echo $foto; ?>" alt="Foto de <?php echo $fila_amigo['username']; ?>" width="30" height="30">
                             <?php echo $fila_amigo['username']; ?>
                         </a>
@@ -152,7 +153,7 @@ if (isset($_GET['usuario'])) {
         </aside>
 
         <!-- CONVERSACIÓN -->
-        <section>
+        <section class="conversacion">
             <?php if (!$amigo) { ?>
                 <p>Elige un amigo de la lista para ver la conversación.</p>
             <?php } else { ?>
@@ -198,6 +199,15 @@ if (isset($_GET['usuario'])) {
                                     <?php } ?>
                                 </ul>
                             <?php } ?>
+
+                            <?php if ($mensaje['id_emisor'] == $mi_id) { ?>
+                                <!-- Solo se pueden borrar los mensajes propios que no estén ya eliminados -->
+                                <form action="../procs/mensaje_eliminar.php" method="POST">
+                                    <input type="hidden" name="id_mensaje" value="<?php echo $mensaje['id_mensaje']; ?>">
+                                    <input type="hidden" name="id_receptor" value="<?php echo $amigo['id_usuario']; ?>">
+                                    <button type="submit" class="boton-peligro boton-pequeno">Eliminar</button>
+                                </form>
+                            <?php } ?>
                         <?php } ?>
                     </div>
                 <?php } ?>
@@ -206,7 +216,7 @@ if (isset($_GET['usuario'])) {
                 <div id="fin"></div>
 
                 <!-- El texto puede ir vacío si se manda solo un archivo (contenido admite NULL en la BD) -->
-                <form action="../procs/chat_enviar.php" method="POST" enctype="multipart/form-data">
+                <form action="../procs/chat_enviar.php" method="POST" enctype="multipart/form-data" class="formulario">
                     <input type="hidden" name="id_receptor" value="<?php echo $amigo['id_usuario']; ?>">
                     <input type="hidden" name="MAX_FILE_SIZE" value="2097152">
 

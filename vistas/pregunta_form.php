@@ -105,21 +105,21 @@ if ($editando) {
 <body>
     <?php require_once 'componentes/header.php'; ?>
 
-    <main>
+    <main class="contenedor-principal">
         <?php
         if (isset($_SESSION['error'])) {
-            echo "<div class='mensaje-aviso mensaje-aviso-error'>" . $_SESSION['error'] . "</div>";
+            echo "<div class='aviso aviso-error'>" . $_SESSION['error'] . "</div>";
             unset($_SESSION['error']);
         }
         if (isset($_SESSION['exito'])) {
-            echo "<div class='mensaje-aviso mensaje-aviso-exito'>" . $_SESSION['exito'] . "</div>";
+            echo "<div class='aviso aviso-exito'>" . $_SESSION['exito'] . "</div>";
             unset($_SESSION['exito']);
         }
         ?>
 
         <h1><?php echo $titulo_pagina; ?></h1>
 
-        <form action="<?php echo $accion_form; ?>" method="POST" enctype="multipart/form-data">
+        <form action="<?php echo $accion_form; ?>" method="POST" enctype="multipart/form-data" class="formulario">
             <?php if ($editando) { ?>
                 <input type="hidden" name="id_pregunta" value="<?php echo $id_pregunta; ?>">
             <?php } ?>
@@ -159,13 +159,13 @@ if ($editando) {
             <label for="archivos">Añadir adjuntos (opcional)</label>
             <input type="file" id="archivos" name="archivos[]" multiple>
 
-            <button type="submit"><?php echo $texto_boton; ?></button>
+            <button type="submit" class="boton boton-primario"><?php echo $texto_boton; ?></button>
         </form>
 
         <?php if ($editando) { ?>
-            <a href="pregunta.php?id=<?php echo $id_pregunta; ?>">Cancelar</a>
+            <a href="pregunta.php?id=<?php echo $id_pregunta; ?>" class="boton boton-secundario">Cancelar</a>
         <?php } else { ?>
-            <a href="foro.php">Cancelar</a>
+            <a href="foro.php" class="boton boton-secundario">Cancelar</a>
         <?php } ?>
     </main>
 </body>

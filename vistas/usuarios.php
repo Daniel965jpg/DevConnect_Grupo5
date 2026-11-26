@@ -74,31 +74,31 @@ try {
     }
     ?>
 
-    <main>
+    <main class="contenedor-principal">
         <?php
         if (isset($_SESSION['error'])) {
-            echo "<div class='mensaje-aviso mensaje-aviso-error'>" . $_SESSION['error'] . "</div>";
+            echo "<div class='aviso aviso-error'>" . $_SESSION['error'] . "</div>";
             unset($_SESSION['error']);
         }
         if (isset($_SESSION['exito'])) {
-            echo "<div class='mensaje-aviso mensaje-aviso-exito'>" . $_SESSION['exito'] . "</div>";
+            echo "<div class='aviso aviso-exito'>" . $_SESSION['exito'] . "</div>";
             unset($_SESSION['exito']);
         }
         ?>
 
         <h1>Usuarios</h1>
 
-        <form action="usuarios.php" method="GET">
+        <form action="usuarios.php" method="GET" class="formulario-filtros">
             <input type="text" name="buscar" placeholder="Buscar por usuario o nombre..." value="<?php echo $buscar; ?>">
-            <button type="submit">Buscar</button>
-            <a href="usuarios.php">Ver todos</a>
+            <button type="submit" class="boton boton-primario">Buscar</button>
+            <a href="usuarios.php" class="boton boton-secundario">Ver todos</a>
         </form>
 
         <?php if (count($usuarios) == 0) { ?>
             <p>No se ha encontrado ningún usuario.</p>
         <?php } ?>
 
-        <ul>
+        <ul class="lista-tarjetas">
             <?php foreach ($usuarios as $usuario) { ?>
                 <?php
                 // La foto por defecto está en img/ y las subidas en uploads/
@@ -108,8 +108,8 @@ try {
                     $foto = '../uploads/' . htmlspecialchars($usuario['foto_perfil']);
                 }
                 ?>
-                <li>
-                    <img src="<?php echo $foto; ?>" alt="Foto de <?php echo $usuario['username']; ?>" width="50" height="50">
+                <li class="tarjeta-usuario">
+                    <img src="<?php echo $foto; ?>" alt="Foto de <?php echo $usuario['username']; ?>" class="foto-usuario" width="50" height="50">
                     <a href="perfil.php?id=<?php echo $usuario['id_usuario']; ?>">
                         <strong><?php echo $usuario['username']; ?></strong>
                     </a>
@@ -117,39 +117,40 @@ try {
 
                     <?php if ($mi_id != '') { ?>
                         <?php if ($usuario['id_usuario'] == $mi_id) { ?>
-                            <span>Eres tú</span>
+                            <span class="etiqueta-categoria">Eres tú</span>
 
                         <?php } elseif (!$usuario['amistad']) { ?>
                             <!-- No hay ninguna relación: se puede enviar solicitud -->
-                            <form action="../procs/amistad_gestion.php" method="POST">
+                            <form action="../procs/amistad_gestion.php" method="POST" class="grupo-botones">
                                 <input type="hidden" name="id_usuario" value="<?php echo $usuario['id_usuario']; ?>">
-                                <button type="submit" name="accion" value="enviar">Enviar solicitud</button>
+                                <button type="submit" name="accion" value="enviar" class="boton boton-primario">Enviar solicitud</button>
                             </form>
 
                         <?php } elseif ($usuario['amistad']['estado'] == 'aceptada') { ?>
-                            <span>Ya sois amigos</span>
+                            <span class="etiqueta-solucion">Ya sois amigos</span>
                             <a href="chat.php?usuario=<?php echo $usuario['id_usuario']; ?>">Abrir chat</a>
 
                         <?php } elseif ($usuario['amistad']['estado'] == 'pendiente' && $usuario['amistad']['id_solicitante'] == $mi_id) { ?>
                             <!-- La he enviado yo: toca esperar a que el otro responda -->
-                            <span>Solicitud enviada</span>
+                            <span class="etiqueta-pendiente">Solicitud enviada</span>
 
                         <?php } elseif ($usuario['amistad']['estado'] == 'pendiente') { ?>
                             <!-- Me la ha enviado el otro: puedo aceptarla o rechazarla.
                                  Los dos botones van en el mismo formulario y el valor de "accion" dice cuál se ha pulsado -->
-                            <form action="../procs/amistad_gestion.php" method="POST">
+                            <form action="../procs/amistad_gestion.php" method="POST" class="grupo-botones">
                                 <input type="hidden" name="id_usuario" value="<?php echo $usuario['id_usuario']; ?>">
-                                <button type="submit" name="accion" value="aceptar">Aceptar</button>
-                                <button type="submit" name="accion" value="rechazar">Rechazar</button>
+                                <button type="submit" name="accion" value="aceptar" class="boton boton-primario">Aceptar</button>
+                                <button type="submit" name="accion" value="rechazar" class="boton boton-secundario">Rechazar</button>
                             </form>
 
                         <?php } else { ?>
-                            <span>Bloqueado</span>
+                            <span class="etiqueta-pendiente">Bloqueado</span>
                         <?php } ?>
                     <?php } ?>
                 </li>
             <?php } ?>
         </ul>
     </main>
+    <?php require_once 'componentes/widget_chat.php'; ?>
 </body>
 </html>

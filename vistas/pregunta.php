@@ -122,27 +122,27 @@ if ($mi_id != '' && $mi_id == $pregunta['id_usuario']) {
     }
     ?>
 
-    <main>
+    <main class="contenedor-principal">
         <?php
         if (isset($_SESSION['error'])) {
-            echo "<div class='mensaje-aviso mensaje-aviso-error'>" . $_SESSION['error'] . "</div>";
+            echo "<div class='aviso aviso-error'>" . $_SESSION['error'] . "</div>";
             unset($_SESSION['error']);
         }
         if (isset($_SESSION['exito'])) {
-            echo "<div class='mensaje-aviso mensaje-aviso-exito'>" . $_SESSION['exito'] . "</div>";
+            echo "<div class='aviso aviso-exito'>" . $_SESSION['exito'] . "</div>";
             unset($_SESSION['exito']);
         }
         ?>
 
-        <a href="foro.php">Volver al foro</a>
+        <a href="foro.php" class="boton boton-secundario">Volver al foro</a>
 
         <!-- PREGUNTA -->
-        <article>
+        <article class="tarjeta-pregunta">
             <h1><?php echo $pregunta['titulo']; ?></h1>
             <p>
                 Por <strong><?php echo $pregunta['username']; ?></strong>
                 el <?php echo date('d/m/Y H:i', strtotime($pregunta['fecha_publicacion'])); ?>
-                · Categoría: <?php echo $pregunta['categoria']; ?>
+                · <span class="etiqueta-categoria"><?php echo $pregunta['categoria']; ?></span>
             </p>
 
             <!-- La descripción ya está escapada con limpiarDato(); nl2br solo convierte los saltos de línea en <br> -->
@@ -150,7 +150,7 @@ if ($mi_id != '' && $mi_id == $pregunta['id_usuario']) {
 
             <?php if (count($adjuntos_pregunta) > 0) { ?>
                 <h3>Adjuntos</h3>
-                <ul>
+                <ul class="lista-adjuntos">
                     <?php foreach ($adjuntos_pregunta as $adjunto) { ?>
                         <li>
                             <a href="../uploads/<?php echo htmlspecialchars($adjunto['ruta_archivo']); ?>" target="_blank">
@@ -164,14 +164,14 @@ if ($mi_id != '' && $mi_id == $pregunta['id_usuario']) {
             <p><?php echo $likes_pregunta; ?> likes</p>
 
             <?php if (isset($_SESSION['usuario'])) { ?>
-                <form action="../procs/like_toggle.php" method="POST">
+                <form action="../procs/like_toggle.php" method="POST" class="grupo-botones">
                     <input type="hidden" name="tipo" value="pregunta">
                     <input type="hidden" name="id" value="<?php echo $pregunta['id_pregunta']; ?>">
                     <input type="hidden" name="id_pregunta" value="<?php echo $pregunta['id_pregunta']; ?>">
                     <?php if ($mi_like_pregunta > 0) { ?>
-                        <button type="submit">Quitar like</button>
+                        <button type="submit" class="boton boton-secundario">Quitar like</button>
                     <?php } else { ?>
-                        <button type="submit">Like</button>
+                        <button type="submit" class="boton boton-secundario">Like</button>
                     <?php } ?>
                 </form>
             <?php } ?>
@@ -185,7 +185,7 @@ if ($mi_id != '' && $mi_id == $pregunta['id_usuario']) {
                 <!-- La respuesta marcada como solución lleva una clase extra para poder destacarla con CSS -->
                 <article class="respuesta<?php if ($respuesta['es_solucion'] == 1) { echo ' respuesta-solucion'; } ?>">
                     <?php if ($respuesta['es_solucion'] == 1) { ?>
-                        <p><strong>✔ Solución aceptada</strong></p>
+                        <p class="etiqueta-solucion">✔ Solución aceptada</p>
                     <?php } ?>
 
                     <p>
@@ -195,7 +195,7 @@ if ($mi_id != '' && $mi_id == $pregunta['id_usuario']) {
                     <p><?php echo nl2br($respuesta['contenido']); ?></p>
 
                     <?php if (count($respuesta['adjuntos']) > 0) { ?>
-                        <ul>
+                        <ul class="lista-adjuntos">
                             <?php foreach ($respuesta['adjuntos'] as $adjunto) { ?>
                                 <li>
                                     <a href="../uploads/<?php echo htmlspecialchars($adjunto['ruta_archivo']); ?>" target="_blank">
@@ -209,23 +209,23 @@ if ($mi_id != '' && $mi_id == $pregunta['id_usuario']) {
                     <p><?php echo $respuesta['total_likes']; ?> likes</p>
 
                     <?php if (isset($_SESSION['usuario'])) { ?>
-                        <form action="../procs/like_toggle.php" method="POST">
+                        <form action="../procs/like_toggle.php" method="POST" class="grupo-botones">
                             <input type="hidden" name="tipo" value="respuesta">
                             <input type="hidden" name="id" value="<?php echo $respuesta['id_respuesta']; ?>">
                             <input type="hidden" name="id_pregunta" value="<?php echo $pregunta['id_pregunta']; ?>">
                             <?php if ($respuesta['mi_like'] > 0) { ?>
-                                <button type="submit">Quitar like</button>
+                                <button type="submit" class="boton boton-secundario">Quitar like</button>
                             <?php } else { ?>
-                                <button type="submit">Like</button>
+                                <button type="submit" class="boton boton-secundario">Like</button>
                             <?php } ?>
                         </form>
                     <?php } ?>
 
                     <?php if ($soy_autor && $respuesta['es_solucion'] == 0) { ?>
-                        <form action="../procs/respuesta_solucion.php" method="POST">
+                        <form action="../procs/respuesta_solucion.php" method="POST" class="grupo-botones">
                             <input type="hidden" name="id_respuesta" value="<?php echo $respuesta['id_respuesta']; ?>">
                             <input type="hidden" name="id_pregunta" value="<?php echo $pregunta['id_pregunta']; ?>">
-                            <button type="submit">Marcar como solución</button>
+                            <button type="submit" class="boton boton-primario">Marcar como solución</button>
                         </form>
                     <?php } ?>
                 </article>
@@ -236,7 +236,7 @@ if ($mi_id != '' && $mi_id == $pregunta['id_usuario']) {
         <section>
             <h2>Tu respuesta</h2>
             <?php if (isset($_SESSION['usuario'])) { ?>
-                <form action="../procs/respuesta_crear.php" method="POST" enctype="multipart/form-data">
+                <form action="../procs/respuesta_crear.php" method="POST" enctype="multipart/form-data" class="formulario">
                     <input type="hidden" name="id_pregunta" value="<?php echo $pregunta['id_pregunta']; ?>">
                     <!-- Tamaño máximo por fichero: 2 MB (se vuelve a comprobar en el servidor) -->
                     <input type="hidden" name="MAX_FILE_SIZE" value="2097152">
@@ -247,13 +247,15 @@ if ($mi_id != '' && $mi_id == $pregunta['id_usuario']) {
                     <label for="archivos">Adjuntos (opcional)</label>
                     <input type="file" id="archivos" name="archivos[]" multiple>
 
-                    <button type="submit">Responder</button>
+                    <button type="submit" class="boton boton-primario">Responder</button>
                 </form>
             <?php } else { ?>
                 <p>Tienes que iniciar sesión para responder.</p>
-                <button type="button" popovertarget="modal-login">Iniciar sesión / Registrarse</button>
+                <button type="button" class="boton-iniciar-sesion" popovertarget="modal-login">Iniciar sesión / Registrarse</button>
             <?php } ?>
         </section>
     </main>
+
+    <?php require_once 'componentes/widget_chat.php'; ?>
 </body>
 </html>
