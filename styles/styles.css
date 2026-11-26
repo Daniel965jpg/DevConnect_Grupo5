@@ -114,9 +114,26 @@ img {
 }
 
 .enlace-perfil img {
+    display: block;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
     border-radius: 50%;
     border: 2px solid #ffffff;
+    box-sizing: border-box;
+    padding: 0;
+    background: #ffffff;
     object-fit: cover;
+    object-position: center;
+}
+
+/* La imagen por defecto (default.jpg) es 16:9 y trae un fondo gris oscuro alrededor de un círculo azul.
+   Se recorta sobre ese círculo para que no se vea un segundo aro oscuro dentro del avatar. */
+.enlace-perfil img[src$="default.jpg"],
+.foto-usuario[src$="default.jpg"],
+.foto-perfil[src$="default.jpg"],
+.lista-amigos img[src$="default.jpg"] {
+    object-view-box: inset(16.1% 31.1%);
 }
 
 .boton-iniciar-sesion {
@@ -521,9 +538,26 @@ fieldset label {
 
 .foto-usuario,
 .foto-perfil {
+    display: block;
+    flex-shrink: 0;
+    aspect-ratio: 1 / 1;
+    box-sizing: border-box;
+    padding: 0;
     border-radius: 50%;
-    object-fit: cover;
     border: 2px solid var(--borde);
+    object-fit: cover;
+    object-position: center;
+}
+
+.foto-usuario {
+    width: 50px;
+    height: 50px;
+}
+
+.foto-perfil {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto;
 }
 
 .cabecera-perfil {
@@ -584,8 +618,13 @@ fieldset label {
 }
 
 .lista-amigos img {
+    display: block;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
     border-radius: 50%;
     object-fit: cover;
+    object-position: center;
 }
 
 .conversacion {
