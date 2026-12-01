@@ -174,7 +174,7 @@ if ($mi_id != '' && $mi_id == $pregunta['id_usuario']) {
             <p><?php echo $likes_pregunta; ?> likes</p>
 
             <?php if (isset($_SESSION['usuario'])) { ?>
-                <form action="../procs/like_toggle.php" method="POST" class="grupo-botones">
+                <form action="../procs/like_gestion.php" method="POST" class="grupo-botones">
                     <input type="hidden" name="tipo" value="pregunta">
                     <input type="hidden" name="id" value="<?php echo $pregunta['id_pregunta']; ?>">
                     <input type="hidden" name="id_pregunta" value="<?php echo $pregunta['id_pregunta']; ?>">
@@ -227,7 +227,7 @@ if ($mi_id != '' && $mi_id == $pregunta['id_usuario']) {
                     <p><?php echo $respuesta['total_likes']; ?> likes</p>
 
                     <?php if (isset($_SESSION['usuario'])) { ?>
-                        <form action="../procs/like_toggle.php" method="POST" class="grupo-botones">
+                        <form action="../procs/like_gestion.php" method="POST" class="grupo-botones">
                             <input type="hidden" name="tipo" value="respuesta">
                             <input type="hidden" name="id" value="<?php echo $respuesta['id_respuesta']; ?>">
                             <input type="hidden" name="id_pregunta" value="<?php echo $pregunta['id_pregunta']; ?>">

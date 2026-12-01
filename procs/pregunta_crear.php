@@ -69,7 +69,7 @@ if (!$categoria) {
 
 // 2. Subir los adjuntos (si hay). Con name="archivos[]" PHP agrupa los datos por campo,
 //    así que montamos a mano el array de cada fichero para pasárselo a subirArchivo().
-$extensiones_permitidas = array('jpg', 'jpeg', 'png', 'gif', 'pdf', 'txt', 'zip');
+$extensiones_permitidas = array('jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'txt', 'zip');
 $tamano_maximo = 2 * 1024 * 1024; // 2 MB
 $subidos = array();
 

@@ -12,7 +12,7 @@ if (!isset($_SESSION['usuario'])) {
     exit();
 }
 
-if ($_SERVER['REQUEST_METHOD'] != 'POST' || !isset($_POST['username']) || !isset($_POST['nom_real']) || !isset($_POST['correo'])) {
+if (!isset($_POST['username']) || !isset($_POST['nom_real']) || !isset($_POST['correo'])) {
     header('Location: ../vistas/perfil.php');
     exit();
 }

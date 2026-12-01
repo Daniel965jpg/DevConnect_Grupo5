@@ -79,7 +79,7 @@ function subirArchivo($archivo, $extensionesPermitidas, $tamanoMax, $carpetaDest
         return $resultado;
     }
 
-    // 2amaño: el MAX_FILE_SIZE del formulario se puede saltar, así que lo volvemos a comprobar aquí
+    // Tamaño: el MAX_FILE_SIZE del formulario se puede saltar, así que lo volvemos a comprobar aquí
     if ($archivo['size'] > $tamanoMax) {
         $resultado['error'] = 'El fichero excede el tamaño máximo permitido.';
         return $resultado;

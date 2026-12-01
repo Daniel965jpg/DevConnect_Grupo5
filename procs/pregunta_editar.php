@@ -88,7 +88,7 @@ if (!$categoria) {
 }
 
 // 2. Subir primero los archivos nuevos (si hay), igual que al crear la pregunta
-$extensiones_permitidas = array('jpg', 'jpeg', 'png', 'gif', 'pdf', 'txt', 'zip');
+$extensiones_permitidas = array('jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'txt', 'zip');
 $tamano_maximo = 2 * 1024 * 1024; // 2 MB
 $subidos = array();
 
@@ -126,7 +126,7 @@ if (isset($_FILES['archivos'])) {
 
 // 3. Adjuntos que el usuario ha marcado para borrar (checkboxes borrar_adjuntos[])
 $borrar_adjuntos = array();
-if (isset($_POST['borrar_adjuntos'])) {
+if (isset($_POST['borrar_adjuntos']) && is_array($_POST['borrar_adjuntos'])) {
     $borrar_adjuntos = $_POST['borrar_adjuntos'];
 }
 

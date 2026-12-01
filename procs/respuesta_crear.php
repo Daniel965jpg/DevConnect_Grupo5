@@ -62,7 +62,7 @@ if (mb_strlen($contenido) > 500) {
 // 3. Subir los adjuntos (si hay). Con name="archivos[]" PHP agrupa los datos por campo:
 //    $_FILES['archivos']['name'][0], $_FILES['archivos']['name'][1]...
 //    Por eso montamos a mano el array de cada fichero para pasárselo a subirArchivo().
-$extensiones_permitidas = array('jpg', 'jpeg', 'png', 'gif', 'pdf', 'txt', 'zip');
+$extensiones_permitidas = array('jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'txt', 'zip');
 $tamano_maximo = 2 * 1024 * 1024; // 2 MB
 $subidos = array(); // aquí guardamos nombre nuevo y original de cada fichero que se suba bien
 

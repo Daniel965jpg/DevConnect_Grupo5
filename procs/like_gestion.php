@@ -13,7 +13,7 @@ if (!isset($_SESSION['usuario'])) {
 }
 
 // Si se entra por GET o sin los datos, no hay nada que hacer
-if ($_SERVER['REQUEST_METHOD'] != 'POST' || !isset($_POST['tipo']) || !isset($_POST['id']) || !isset($_POST['id_pregunta'])) {
+if (!isset($_POST['tipo']) || !isset($_POST['id']) || !isset($_POST['id_pregunta'])) {
     header('Location: ../vistas/foro.php');
     exit();
 }

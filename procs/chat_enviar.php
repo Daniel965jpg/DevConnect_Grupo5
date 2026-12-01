@@ -58,7 +58,7 @@ if (mb_strlen($contenido) > 250) {
 }
 
 // 2. Subir los adjuntos (si hay), igual que en las respuestas del foro
-$extensiones_permitidas = array('jpg', 'jpeg', 'png', 'gif', 'pdf', 'txt', 'zip');
+$extensiones_permitidas = array('jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'txt', 'zip');
 $tamano_maximo = 2 * 1024 * 1024; // 2 MB
 $subidos = array();
 
