@@ -191,9 +191,18 @@ if (isset($_GET['usuario'])) {
                             <?php if (count($mensaje['adjuntos']) > 0) { ?>
                                 <ul>
                                     <?php foreach ($mensaje['adjuntos'] as $adjunto) { ?>
+                                        <?php
+                                        // Si la extensión es de imagen se muestra la miniatura; si no, el nombre del archivo
+                                        $partes = explode('.', $adjunto['ruta_archivo']);
+                                        $extension = strtolower(end($partes));
+                                        ?>
                                         <li>
-                                            <a href="../uploads/<?php echo htmlspecialchars($adjunto['ruta_archivo']); ?>" target="_blank">
-                                                <?php echo htmlspecialchars($adjunto['nombre_original']); ?>
+                                            <a href="../uploads/<?php echo htmlspecialchars($adjunto['ruta_archivo']); ?>" target="_blank" rel="noopener noreferrer">
+                                                <?php if (in_array($extension, array('jpg', 'jpeg', 'png', 'gif', 'webp'))) { ?>
+                                                    <img src="../uploads/<?php echo htmlspecialchars($adjunto['ruta_archivo']); ?>" alt="<?php echo htmlspecialchars($adjunto['nombre_original']); ?>" width="200">
+                                                <?php } else { ?>
+                                                    <?php echo htmlspecialchars($adjunto['nombre_original']); ?>
+                                                <?php } ?>
                                             </a>
                                         </li>
                                     <?php } ?>

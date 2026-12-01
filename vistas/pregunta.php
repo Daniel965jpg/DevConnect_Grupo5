@@ -152,9 +152,19 @@ if ($mi_id != '' && $mi_id == $pregunta['id_usuario']) {
                 <h3>Adjuntos</h3>
                 <ul class="lista-adjuntos">
                     <?php foreach ($adjuntos_pregunta as $adjunto) { ?>
+                        <?php
+                        // Sacamos la extensión del archivo para saber si es una imagen
+                        $partes = explode('.', $adjunto['ruta_archivo']);
+                        $extension = strtolower(end($partes));
+                        ?>
                         <li>
-                            <a href="../uploads/<?php echo htmlspecialchars($adjunto['ruta_archivo']); ?>" target="_blank">
-                                <?php echo htmlspecialchars($adjunto['nombre_original']); ?>
+                            <!-- target="_blank" abre en pestaña nueva; rel="noopener noreferrer" evita que la pestaña nueva controle esta -->
+                            <a href="../uploads/<?php echo htmlspecialchars($adjunto['ruta_archivo']); ?>" target="_blank" rel="noopener noreferrer">
+                                <?php if (in_array($extension, array('jpg', 'jpeg', 'png', 'gif', 'webp'))) { ?>
+                                    <img src="../uploads/<?php echo htmlspecialchars($adjunto['ruta_archivo']); ?>" alt="<?php echo htmlspecialchars($adjunto['nombre_original']); ?>" width="200">
+                                <?php } else { ?>
+                                    <?php echo htmlspecialchars($adjunto['nombre_original']); ?>
+                                <?php } ?>
                             </a>
                         </li>
                     <?php } ?>
@@ -197,9 +207,17 @@ if ($mi_id != '' && $mi_id == $pregunta['id_usuario']) {
                     <?php if (count($respuesta['adjuntos']) > 0) { ?>
                         <ul class="lista-adjuntos">
                             <?php foreach ($respuesta['adjuntos'] as $adjunto) { ?>
+                                <?php
+                                $partes = explode('.', $adjunto['ruta_archivo']);
+                                $extension = strtolower(end($partes));
+                                ?>
                                 <li>
-                                    <a href="../uploads/<?php echo htmlspecialchars($adjunto['ruta_archivo']); ?>" target="_blank">
-                                        <?php echo htmlspecialchars($adjunto['nombre_original']); ?>
+                                    <a href="../uploads/<?php echo htmlspecialchars($adjunto['ruta_archivo']); ?>" target="_blank" rel="noopener noreferrer">
+                                        <?php if (in_array($extension, array('jpg', 'jpeg', 'png', 'gif', 'webp'))) { ?>
+                                            <img src="../uploads/<?php echo htmlspecialchars($adjunto['ruta_archivo']); ?>" alt="<?php echo htmlspecialchars($adjunto['nombre_original']); ?>" width="200">
+                                        <?php } else { ?>
+                                            <?php echo htmlspecialchars($adjunto['nombre_original']); ?>
+                                        <?php } ?>
                                     </a>
                                 </li>
                             <?php } ?>
