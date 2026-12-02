@@ -20,7 +20,7 @@
 --fuente: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
 }
 /* Todos los elementos: el padding y el borde cuentan dentro del ancho, y barras de scroll finas */
-{
+* {
 box-sizing: border-box;
 scrollbar-width: thin;
 scrollbar-color: #343b5c transparent;
