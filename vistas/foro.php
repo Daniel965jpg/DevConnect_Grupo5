@@ -1,9 +1,13 @@
 <?php
-// VISTA: FORO
-// Página principal y pública (se ve sin sesión). Lista las preguntas de la más nueva a la más antigua
-// y permite filtrarlas por texto, categoría y estado (resuelta / sin resolver) con un formulario GET.
+// Foro: listado de preguntas con filtros y paginación
 
 session_start();
+
+// Toda la web es privada: sin sesión, al login
+if (!isset($_SESSION['usuario'])) {
+    header('Location: login.php');
+    exit();
+}
 
 // La conexión se carga aquí porque la cabecera también la necesita
 require_once '../conexion/conexion.php';
@@ -25,7 +29,7 @@ if (isset($_GET['estado'])) {
 }
 
 // Paginación por GET: ?pagina=N (por defecto la 1). Se fuerza a entero para que no se cuele otra cosa.
-$por_pagina = 5;
+$por_pagina = 8;
 $pagina = 1;
 if (isset($_GET['pagina'])) {
     $pagina = (int) $_GET['pagina'];
@@ -41,10 +45,7 @@ try {
     $stmt->execute();
     $categorias = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // Listado de preguntas. Los contadores salen con subconsultas para no complicar el JOIN.
-    // "resuelta" cuenta cuántas respuestas de esa pregunta están marcadas como solución (0 o 1).
-    // Los filtros se montan primero en un trozo de SQL aparte para usar el mismo WHERE
-    // tanto en el recuento total (para la paginación) como en el listado.
+    // Listado de preguntas; los filtros se montan en un SQL aparte para reutilizar el WHERE
     // El "WHERE 1 = 1" siempre se cumple; así cada filtro solo tiene que añadir su "AND ..."
     $sql_filtros = " FROM preguntas
             INNER JOIN usuarios ON preguntas.id_usuario = usuarios.id_usuario
@@ -66,7 +67,7 @@ try {
 
     $buscar_like = '%' . $buscar . '%';
 
-    // 1. Cuántas preguntas cumplen los filtros → cuántas páginas hay
+    // Total de preguntas con los filtros (para la paginación)
     $stmt = $conexion->prepare("SELECT COUNT(*) AS total" . $sql_filtros);
     if (!empty($buscar)) {
         $stmt->bindParam(':buscar_titulo', $buscar_like);
@@ -89,9 +90,8 @@ try {
     }
     $desplazamiento = ($pagina - 1) * $por_pagina;
 
-    // 2. Listado de la página actual. Los contadores salen con subconsultas para no complicar el JOIN.
-    // "resuelta" cuenta cuántas respuestas de esa pregunta están marcadas como solución (0 o 1).
-    $sql = "SELECT preguntas.id_pregunta, preguntas.titulo, preguntas.fecha_publicacion,
+    // Listado de la página actual
+    $sql = "SELECT preguntas.id_pregunta, preguntas.titulo, preguntas.descripcion, preguntas.fecha_publicacion,
                    usuarios.username, categorias.nombre AS categoria,
                    (SELECT COUNT(*) FROM respuestas WHERE respuestas.id_pregunta = preguntas.id_pregunta) AS total_respuestas,
                    (SELECT COUNT(*) FROM likes_preguntas WHERE likes_preguntas.id_pregunta = preguntas.id_pregunta) AS total_likes,
@@ -125,37 +125,22 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DevConnect - Foro</title>
+    <title>Hexora - Foro</title>
+    <link rel="icon" type="image/png" href="../img/favicon_hexora.png?v=2">
+    <!-- FontAwesome por CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="../styles/styles.css">
 </head>
 <body>
     <?php require_once 'componentes/header.php'; ?>
 
-    <?php
-    // El modal solo hace falta si no hay nadie logueado
-    if (!isset($_SESSION['usuario'])) {
-        require_once 'componentes/modal_login.php';
-    }
-    ?>
-
     <main class="contenedor-principal">
-        <?php
-        // Avisos de una sola vez: se muestran y se borran para que no salgan al recargar
-        if (isset($_SESSION['error'])) {
-            echo "<div class='aviso aviso-error'>" . $_SESSION['error'] . "</div>";
-            unset($_SESSION['error']);
-        }
-        if (isset($_SESSION['exito'])) {
-            echo "<div class='aviso aviso-exito'>" . $_SESSION['exito'] . "</div>";
-            unset($_SESSION['exito']);
-        }
-        ?>
+        <?php require_once 'componentes/avisos.php'; ?>
 
-        <h1>Foro DevConnect</h1>
-
-        <?php if (isset($_SESSION['usuario'])) { ?>
+        <div class="cabecera-foro">
+            <h1>Foro Hexora</h1>
             <a href="pregunta_form.php" class="boton boton-primario">Hacer una pregunta</a>
-        <?php } ?>
+        </div>
 
         <!-- Buscador y filtros por GET: se ven en la URL y se puede compartir la búsqueda -->
         <form action="foro.php" method="GET" class="formulario-filtros">
@@ -185,19 +170,20 @@ try {
         <?php } ?>
 
         <?php foreach ($preguntas as $pregunta) { ?>
-            <article class="tarjeta-pregunta">
+            <article class="tarjeta-pregunta tarjeta-foro">
                 <h2>
                     <a href="pregunta.php?id=<?php echo $pregunta['id_pregunta']; ?>"><?php echo $pregunta['titulo']; ?></a>
                 </h2>
+                <p class="extracto-pregunta"><?php echo $pregunta['descripcion']; ?></p>
                 <p>
                     Por <strong><?php echo $pregunta['username']; ?></strong>
                     el <?php echo date('d/m/Y H:i', strtotime($pregunta['fecha_publicacion'])); ?>
                     · <span class="etiqueta-categoria"><?php echo $pregunta['categoria']; ?></span>
                 </p>
-                <p>
-                    <?php echo $pregunta['total_respuestas']; ?> respuestas
-                    · <?php echo $pregunta['total_likes']; ?> likes
-                    ·
+                <!-- En el listado los contadores solo se muestran; el like se da dentro de la pregunta -->
+                <p class="datos-pregunta">
+                    <span><i class="fa-regular fa-comment"></i> <?php echo $pregunta['total_respuestas']; ?></span>
+                    <span><i class="fa-regular fa-heart"></i> <?php echo $pregunta['total_likes']; ?></span>
                     <?php if ($pregunta['resuelta'] > 0) { ?>
                         <span class="etiqueta-solucion">Resuelta</span>
                     <?php } else { ?>
@@ -207,7 +193,7 @@ try {
             </article>
         <?php } ?>
 
-        <!-- PAGINACIÓN: los enlaces conservan los filtros actuales en la URL -->
+        <!-- Paginación: los enlaces conservan los filtros -->
         <?php if ($total_paginas > 1) { ?>
             <?php
             // Parte común de los enlaces: los mismos filtros que hay ahora mismo

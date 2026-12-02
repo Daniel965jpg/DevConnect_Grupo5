@@ -1,14 +1,11 @@
 <?php
-// PROCESO: CREAR RESPUESTA
-// Lo llama el formulario "Tu respuesta" de vistas/pregunta.php.
-// Recibe: id_pregunta, contenido y archivos[] (opcional, varios ficheros).
-// Primero sube los ficheros y, si todos están bien, guarda la respuesta y sus adjuntos.
+// Creación de respuestas con adjuntos
 
 session_start();
 
 if (!isset($_SESSION['usuario'])) {
     $_SESSION['error'] = 'Tienes que iniciar sesión para responder.';
-    header('Location: ../vistas/foro.php');
+    header('Location: ../vistas/login.php');
     exit();
 }
 
@@ -28,7 +25,7 @@ $contenido = limpiarDato($_POST['contenido']);
 // La página a la que volvemos siempre (salvo que la pregunta no exista)
 $volver = '../vistas/pregunta.php?id=' . $id_pregunta;
 
-// 1. La pregunta tiene que existir (el id podría haberse cambiado a mano en el formulario)
+// La pregunta tiene que existir
 try {
     $sql = "SELECT id_pregunta FROM preguntas WHERE id_pregunta = :id_pregunta";
     $stmt = $conexion->prepare($sql);
@@ -46,7 +43,7 @@ if (!$pregunta) {
     exit();
 }
 
-// 2. Validar el contenido (el maxlength del textarea se puede saltar)
+// Validación del contenido
 if (empty($contenido)) {
     $_SESSION['error'] = 'La respuesta no puede estar vacía.';
     header('Location: ' . $volver);
@@ -59,9 +56,7 @@ if (mb_strlen($contenido) > 500) {
     exit();
 }
 
-// 3. Subir los adjuntos (si hay). Con name="archivos[]" PHP agrupa los datos por campo:
-//    $_FILES['archivos']['name'][0], $_FILES['archivos']['name'][1]...
-//    Por eso montamos a mano el array de cada fichero para pasárselo a subirArchivo().
+// Subida de adjuntos
 $extensiones_permitidas = array('jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'txt', 'zip');
 $tamano_maximo = 2 * 1024 * 1024; // 2 MB
 $subidos = array(); // aquí guardamos nombre nuevo y original de cada fichero que se suba bien
@@ -98,10 +93,7 @@ if (isset($_FILES['archivos'])) {
     }
 }
 
-// 4. Guardar en la BD.
-//    Sin adjuntos es un único INSERT → sin transacción.
-//    Con adjuntos son varios INSERT encadenados (respuesta + adjuntos) → transacción,
-//    para que no quede una respuesta a medias si falla algún adjunto.
+// Guardado en la BD (transacción si hay adjuntos)
 $hay_adjuntos = false;
 if (count($subidos) > 0) {
     $hay_adjuntos = true;

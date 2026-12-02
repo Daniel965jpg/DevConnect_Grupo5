@@ -1,15 +1,11 @@
 <?php
-// PROCESO: EDITAR PREGUNTA
-// Lo llama el formulario de vistas/pregunta_form.php?id=X (modo edición).
-// Recibe: id_pregunta, titulo, descripcion, id_categoria, archivos[] (nuevos, opcional)
-// y borrar_adjuntos[] (ids de los adjuntos que se quieren quitar, opcional).
-// Solo el autor puede editar su pregunta.
+// Edición de preguntas (solo el autor)
 
 session_start();
 
 if (!isset($_SESSION['usuario'])) {
     $_SESSION['error'] = 'Tienes que iniciar sesión para editar una pregunta.';
-    header('Location: ../vistas/foro.php');
+    header('Location: ../vistas/login.php');
     exit();
 }
 
@@ -30,7 +26,7 @@ $id_categoria = limpiarDato($_POST['id_categoria']);
 // Si algo falla volvemos al formulario de edición de esa pregunta
 $volver_error = '../vistas/pregunta_form.php?id=' . $id_pregunta;
 
-// 1. Validaciones (el required/maxlength del HTML se puede saltar)
+// Validaciones (el required/maxlength del HTML se puede saltar)
 if (empty($titulo) || empty($descripcion) || empty($id_categoria)) {
     $_SESSION['error'] = 'El título, la descripción y la categoría son obligatorios.';
     header('Location: ' . $volver_error);
@@ -87,7 +83,7 @@ if (!$categoria) {
     exit();
 }
 
-// 2. Subir primero los archivos nuevos (si hay), igual que al crear la pregunta
+// Subida de archivos nuevos
 $extensiones_permitidas = array('jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'txt', 'zip');
 $tamano_maximo = 2 * 1024 * 1024; // 2 MB
 $subidos = array();
@@ -124,7 +120,7 @@ if (isset($_FILES['archivos'])) {
     }
 }
 
-// 3. Adjuntos que el usuario ha marcado para borrar (checkboxes borrar_adjuntos[])
+// Adjuntos marcados para borrar
 $borrar_adjuntos = array();
 if (isset($_POST['borrar_adjuntos']) && is_array($_POST['borrar_adjuntos'])) {
     $borrar_adjuntos = $_POST['borrar_adjuntos'];
@@ -133,7 +129,7 @@ if (isset($_POST['borrar_adjuntos']) && is_array($_POST['borrar_adjuntos'])) {
 // Aquí guardamos los nombres de los ficheros que se podrán borrar del servidor al terminar
 $ficheros_a_borrar = array();
 
-// 4. Guardar en la BD. Hay varias modificaciones encadenadas (UPDATE + INSERT + DELETE) → transacción
+// Guardado en la BD (transacción: UPDATE + INSERT + DELETE)
 try {
     $conexion->beginTransaction();
 
@@ -196,7 +192,7 @@ try {
     die();
 }
 
-// 5. Con la transacción confirmada ya es seguro borrar del servidor los ficheros quitados
+// Borrado de los ficheros quitados, ya con la transacción confirmada
 foreach ($ficheros_a_borrar as $fichero) {
     eliminarArchivo('../uploads/' . $fichero);
 }

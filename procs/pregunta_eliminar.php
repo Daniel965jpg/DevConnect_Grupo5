@@ -1,15 +1,11 @@
 <?php
-// PROCESO: ELIMINAR PREGUNTA
-// Lo llama el formulario de vistas/mis_preguntas.php.
-// Recibe: id_pregunta. Solo el autor puede borrarla.
-// La BD no tiene ON DELETE CASCADE, así que se borra a mano de hijos a padre:
-// adjuntos (de la pregunta y de sus respuestas) → likes → respuestas → pregunta.
+// Eliminación de preguntas con sus respuestas, likes y adjuntos
 
 session_start();
 
 if (!isset($_SESSION['usuario'])) {
     $_SESSION['error'] = 'Tienes que iniciar sesión para eliminar una pregunta.';
-    header('Location: ../vistas/foro.php');
+    header('Location: ../vistas/login.php');
     exit();
 }
 
@@ -25,7 +21,7 @@ $mi_id = $_SESSION['usuario'];
 $id_pregunta = limpiarDato($_POST['id_pregunta']);
 
 try {
-    // 1. La pregunta tiene que existir y ser mía
+    // La pregunta tiene que existir y ser mía
     $sql = "SELECT id_usuario FROM preguntas WHERE id_pregunta = :id_pregunta";
     $stmt = $conexion->prepare($sql);
     $stmt->bindParam(':id_pregunta', $id_pregunta);
@@ -50,8 +46,7 @@ if ($pregunta['id_usuario'] != $mi_id) {
 }
 
 try {
-    // 2. Antes de borrar apuntamos los ficheros de los adjuntos (de la pregunta y de sus respuestas),
-    //    porque después ya no podremos consultarlos
+    // Ficheros de los adjuntos, antes de borrar (después ya no se pueden consultar)
     $sql = "SELECT ruta_archivo FROM adjuntos
             WHERE id_pregunta = :id_pregunta
                OR id_respuesta IN (SELECT id_respuesta FROM respuestas WHERE id_pregunta = :id_pregunta2)";
@@ -65,7 +60,7 @@ try {
     die();
 }
 
-// 3. Varios DELETE encadenados → transacción: o se borra todo o no se borra nada
+// Borrado en cadena (transacción: o se borra todo o nada)
 try {
     $conexion->beginTransaction();
 
@@ -113,7 +108,7 @@ try {
     die();
 }
 
-// 4. Con la transacción confirmada borramos los ficheros físicos
+// Borrado de los ficheros físicos
 foreach ($ficheros as $fichero) {
     eliminarArchivo('../uploads/' . $fichero['ruta_archivo']);
 }

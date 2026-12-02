@@ -2,6 +2,12 @@
 
 session_start();
 
+// Página privada: sin sesión, al login
+if (!isset($_SESSION['usuario'])) {
+    header('Location: login.php');
+    exit();
+}
+
 require_once '../conexion/conexion.php';
 require_once '../includes/funciones.php';
 
@@ -13,14 +19,10 @@ if (!isset($_GET['id'])) {
 
 $id_pregunta = limpiarDato($_GET['id']);
 
-// Si no hay sesión dejamos $mi_id vacío; así las comparaciones con el autor nunca se cumplen
-$mi_id = '';
-if (isset($_SESSION['usuario'])) {
-    $mi_id = $_SESSION['usuario'];
-}
+$mi_id = $_SESSION['usuario'];
 
 try {
-    // 1. Datos de la pregunta con su autor y su categoría
+    // Datos de la pregunta con su autor y su categoría
     $sql = "SELECT preguntas.id_pregunta, preguntas.id_usuario, preguntas.titulo, preguntas.descripcion,
                    preguntas.fecha_publicacion, usuarios.username, categorias.nombre AS categoria
             FROM preguntas
@@ -44,14 +46,14 @@ if (!$pregunta) {
 }
 
 try {
-    // 2. Adjuntos de la pregunta
+    // Adjuntos de la pregunta
     $sql = "SELECT ruta_archivo, nombre_original FROM adjuntos WHERE id_pregunta = :id_pregunta";
     $stmt = $conexion->prepare($sql);
     $stmt->bindParam(':id_pregunta', $id_pregunta);
     $stmt->execute();
     $adjuntos_pregunta = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // 3. Total de likes de la pregunta
+    // Total de likes de la pregunta
     $sql = "SELECT COUNT(*) AS total FROM likes_preguntas WHERE id_pregunta = :id_pregunta";
     $stmt = $conexion->prepare($sql);
     $stmt->bindParam(':id_pregunta', $id_pregunta);
@@ -59,7 +61,7 @@ try {
     $fila = $stmt->fetch(PDO::FETCH_ASSOC);
     $likes_pregunta = $fila['total'];
 
-    // 4. ¿Le he dado like yo? (para que el botón diga "Like" o "Quitar like")
+    // Le he dado like yo? (para que el botón diga "Like" o "Quitar like")
     $sql = "SELECT COUNT(*) AS total FROM likes_preguntas WHERE id_pregunta = :id_pregunta AND id_usuario = :id_usuario";
     $stmt = $conexion->prepare($sql);
     $stmt->bindParam(':id_pregunta', $id_pregunta);
@@ -68,7 +70,7 @@ try {
     $fila = $stmt->fetch(PDO::FETCH_ASSOC);
     $mi_like_pregunta = $fila['total'];
 
-    // 5. Respuestas: primero la marcada como solución y luego por orden de llegada
+    // Respuestas: primero la solución y luego por orden de llegada
     $sql = "SELECT respuestas.id_respuesta, respuestas.contenido, respuestas.es_solucion, respuestas.fecha_publicacion,
                    usuarios.username,
                    (SELECT COUNT(*) FROM likes_respuestas WHERE likes_respuestas.id_respuesta = respuestas.id_respuesta) AS total_likes,
@@ -83,7 +85,7 @@ try {
     $stmt->execute();
     $respuestas = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // 6. Adjuntos de cada respuesta: la consulta se prepara una vez fuera y se ejecuta dentro del foreach
+    // Adjuntos de cada respuesta (consulta preparada una vez fuera del foreach)
     $sql = "SELECT ruta_archivo, nombre_original FROM adjuntos WHERE id_respuesta = :id_respuesta";
     $stmt_adjuntos = $conexion->prepare($sql);
 
@@ -101,7 +103,7 @@ try {
 
 // Solo el autor de la pregunta puede marcar la solución (== porque el id de sesión puede venir como texto)
 $soy_autor = false;
-if ($mi_id != '' && $mi_id == $pregunta['id_usuario']) {
+if ($mi_id == $pregunta['id_usuario']) {
     $soy_autor = true;
 }
 ?>
@@ -110,33 +112,21 @@ if ($mi_id != '' && $mi_id == $pregunta['id_usuario']) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DevConnect - <?php echo $pregunta['titulo']; ?></title>
+    <title>Hexora - <?php echo $pregunta['titulo']; ?></title>
+    <link rel="icon" type="image/png" href="../img/favicon_hexora.png?v=2">
+    <!-- FontAwesome por CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="../styles/styles.css">
 </head>
 <body>
     <?php require_once 'componentes/header.php'; ?>
 
-    <?php
-    if (!isset($_SESSION['usuario'])) {
-        require_once 'componentes/modal_login.php';
-    }
-    ?>
-
     <main class="contenedor-principal">
-        <?php
-        if (isset($_SESSION['error'])) {
-            echo "<div class='aviso aviso-error'>" . $_SESSION['error'] . "</div>";
-            unset($_SESSION['error']);
-        }
-        if (isset($_SESSION['exito'])) {
-            echo "<div class='aviso aviso-exito'>" . $_SESSION['exito'] . "</div>";
-            unset($_SESSION['exito']);
-        }
-        ?>
+        <?php require_once 'componentes/avisos.php'; ?>
 
         <a href="foro.php" class="boton boton-secundario">Volver al foro</a>
 
-        <!-- PREGUNTA -->
+        <!-- Pregunta -->
         <article class="tarjeta-pregunta">
             <h1><?php echo $pregunta['titulo']; ?></h1>
             <p>
@@ -152,15 +142,11 @@ if ($mi_id != '' && $mi_id == $pregunta['id_usuario']) {
                 <h3>Adjuntos</h3>
                 <ul class="lista-adjuntos">
                     <?php foreach ($adjuntos_pregunta as $adjunto) { ?>
-                        <?php
-                        // Sacamos la extensión del archivo para saber si es una imagen
-                        $partes = explode('.', $adjunto['ruta_archivo']);
-                        $extension = strtolower(end($partes));
-                        ?>
                         <li>
                             <!-- target="_blank" abre en pestaña nueva; rel="noopener noreferrer" evita que la pestaña nueva controle esta -->
                             <a href="../uploads/<?php echo htmlspecialchars($adjunto['ruta_archivo']); ?>" target="_blank" rel="noopener noreferrer">
-                                <?php if (in_array($extension, array('jpg', 'jpeg', 'png', 'gif', 'webp'))) { ?>
+                                <!-- Si es una imagen se ve la miniatura; si no, el nombre del archivo -->
+                                <?php if (esImagen($adjunto['ruta_archivo'])) { ?>
                                     <img src="../uploads/<?php echo htmlspecialchars($adjunto['ruta_archivo']); ?>" alt="<?php echo htmlspecialchars($adjunto['nombre_original']); ?>" width="200">
                                 <?php } else { ?>
                                     <?php echo htmlspecialchars($adjunto['nombre_original']); ?>
@@ -171,31 +157,39 @@ if ($mi_id != '' && $mi_id == $pregunta['id_usuario']) {
                 </ul>
             <?php } ?>
 
-            <p><?php echo $likes_pregunta; ?> likes</p>
-
-            <?php if (isset($_SESSION['usuario'])) { ?>
-                <form action="../procs/like_gestion.php" method="POST" class="grupo-botones">
-                    <input type="hidden" name="tipo" value="pregunta">
-                    <input type="hidden" name="id" value="<?php echo $pregunta['id_pregunta']; ?>">
-                    <input type="hidden" name="id_pregunta" value="<?php echo $pregunta['id_pregunta']; ?>">
-                    <?php if ($mi_like_pregunta > 0) { ?>
-                        <button type="submit" class="boton boton-secundario">Quitar like</button>
-                    <?php } else { ?>
-                        <button type="submit" class="boton boton-secundario">Like</button>
-                    <?php } ?>
-                </form>
-            <?php } ?>
+            <!-- Like de la pregunta: corazón relleno si ya le he dado, contorno si no (la clase "liked" la decide PHP) -->
+            <?php
+            if ($mi_like_pregunta > 0) {
+                $clase_like = 'btn-like liked';
+                $icono_like = 'fa-solid fa-heart';
+                $titulo_like = 'Quitar like';
+            } else {
+                $clase_like = 'btn-like';
+                $icono_like = 'fa-regular fa-heart';
+                $titulo_like = 'Me gusta';
+            }
+            ?>
+            <form action="../procs/like_gestion.php" method="POST" class="form-like">
+                <input type="hidden" name="tipo" value="pregunta">
+                <input type="hidden" name="id" value="<?php echo $pregunta['id_pregunta']; ?>">
+                <input type="hidden" name="id_pregunta" value="<?php echo $pregunta['id_pregunta']; ?>">
+                <button type="submit" class="<?php echo $clase_like; ?>" title="<?php echo $titulo_like; ?>">
+                    <i class="<?php echo $icono_like; ?>"></i>
+                    <span class="like-contador"><?php echo $likes_pregunta; ?></span>
+                </button>
+            </form>
         </article>
 
-        <!-- RESPUESTAS -->
+        <!-- Respuestas -->
         <section>
             <h2><?php echo count($respuestas); ?> respuestas</h2>
 
             <?php foreach ($respuestas as $respuesta) { ?>
                 <!-- La respuesta marcada como solución lleva una clase extra para poder destacarla con CSS -->
-                <article class="respuesta<?php if ($respuesta['es_solucion'] == 1) { echo ' respuesta-solucion'; } ?>">
+                <!-- id="respuesta-X": like_gestion.php vuelve con #respuesta-X para no perder la posición -->
+                <article id="respuesta-<?php echo $respuesta['id_respuesta']; ?>" class="respuesta<?php if ($respuesta['es_solucion'] == 1) { echo ' respuesta-solucion'; } ?>">
                     <?php if ($respuesta['es_solucion'] == 1) { ?>
-                        <p class="etiqueta-solucion">✔ Solución aceptada</p>
+                        <p class="etiqueta-solucion"><i class="fa-solid fa-circle-check"></i> Solución aceptada</p>
                     <?php } ?>
 
                     <p>
@@ -207,13 +201,9 @@ if ($mi_id != '' && $mi_id == $pregunta['id_usuario']) {
                     <?php if (count($respuesta['adjuntos']) > 0) { ?>
                         <ul class="lista-adjuntos">
                             <?php foreach ($respuesta['adjuntos'] as $adjunto) { ?>
-                                <?php
-                                $partes = explode('.', $adjunto['ruta_archivo']);
-                                $extension = strtolower(end($partes));
-                                ?>
                                 <li>
                                     <a href="../uploads/<?php echo htmlspecialchars($adjunto['ruta_archivo']); ?>" target="_blank" rel="noopener noreferrer">
-                                        <?php if (in_array($extension, array('jpg', 'jpeg', 'png', 'gif', 'webp'))) { ?>
+                                        <?php if (esImagen($adjunto['ruta_archivo'])) { ?>
                                             <img src="../uploads/<?php echo htmlspecialchars($adjunto['ruta_archivo']); ?>" alt="<?php echo htmlspecialchars($adjunto['nombre_original']); ?>" width="200">
                                         <?php } else { ?>
                                             <?php echo htmlspecialchars($adjunto['nombre_original']); ?>
@@ -224,53 +214,59 @@ if ($mi_id != '' && $mi_id == $pregunta['id_usuario']) {
                         </ul>
                     <?php } ?>
 
-                    <p><?php echo $respuesta['total_likes']; ?> likes</p>
-
-                    <?php if (isset($_SESSION['usuario'])) { ?>
-                        <form action="../procs/like_gestion.php" method="POST" class="grupo-botones">
+                    <div class="acciones-respuesta">
+                        <?php
+                        // Igual que en la pregunta: el corazón cambia según si ya le he dado like
+                        if ($respuesta['mi_like'] > 0) {
+                            $clase_like = 'btn-like liked';
+                            $icono_like = 'fa-solid fa-heart';
+                            $titulo_like = 'Quitar like';
+                        } else {
+                            $clase_like = 'btn-like';
+                            $icono_like = 'fa-regular fa-heart';
+                            $titulo_like = 'Me gusta';
+                        }
+                        ?>
+                        <form action="../procs/like_gestion.php" method="POST" class="form-like">
                             <input type="hidden" name="tipo" value="respuesta">
                             <input type="hidden" name="id" value="<?php echo $respuesta['id_respuesta']; ?>">
                             <input type="hidden" name="id_pregunta" value="<?php echo $pregunta['id_pregunta']; ?>">
-                            <?php if ($respuesta['mi_like'] > 0) { ?>
-                                <button type="submit" class="boton boton-secundario">Quitar like</button>
-                            <?php } else { ?>
-                                <button type="submit" class="boton boton-secundario">Like</button>
-                            <?php } ?>
+                            <button type="submit" class="<?php echo $clase_like; ?>" title="<?php echo $titulo_like; ?>">
+                                <i class="<?php echo $icono_like; ?>"></i>
+                                <span class="like-contador"><?php echo $respuesta['total_likes']; ?></span>
+                            </button>
                         </form>
-                    <?php } ?>
 
-                    <?php if ($soy_autor && $respuesta['es_solucion'] == 0) { ?>
-                        <form action="../procs/respuesta_solucion.php" method="POST" class="grupo-botones">
-                            <input type="hidden" name="id_respuesta" value="<?php echo $respuesta['id_respuesta']; ?>">
-                            <input type="hidden" name="id_pregunta" value="<?php echo $pregunta['id_pregunta']; ?>">
-                            <button type="submit" class="boton boton-primario">Marcar como solución</button>
-                        </form>
-                    <?php } ?>
+                        <?php if ($soy_autor && $respuesta['es_solucion'] == 0) { ?>
+                            <form action="../procs/respuesta_solucion.php" method="POST">
+                                <input type="hidden" name="id_respuesta" value="<?php echo $respuesta['id_respuesta']; ?>">
+                                <input type="hidden" name="id_pregunta" value="<?php echo $pregunta['id_pregunta']; ?>">
+                                <button type="submit" class="boton boton-secundario boton-pequeno">
+                                    <i class="fa-solid fa-check"></i> Marcar como solución
+                                </button>
+                            </form>
+                        <?php } ?>
+                    </div>
                 </article>
             <?php } ?>
         </section>
 
-        <!-- FORMULARIO PARA RESPONDER -->
+        <!-- Formulario para responder -->
         <section>
             <h2>Tu respuesta</h2>
-            <?php if (isset($_SESSION['usuario'])) { ?>
-                <form action="../procs/respuesta_crear.php" method="POST" enctype="multipart/form-data" class="formulario">
-                    <input type="hidden" name="id_pregunta" value="<?php echo $pregunta['id_pregunta']; ?>">
-                    <!-- Tamaño máximo por fichero: 2 MB (se vuelve a comprobar en el servidor) -->
-                    <input type="hidden" name="MAX_FILE_SIZE" value="2097152">
+            <form action="../procs/respuesta_crear.php" method="POST" enctype="multipart/form-data" class="formulario">
+                <input type="hidden" name="id_pregunta" value="<?php echo $pregunta['id_pregunta']; ?>">
+                <!-- Tamaño máximo por fichero: 2 MB (se vuelve a comprobar en el servidor) -->
+                <input type="hidden" name="MAX_FILE_SIZE" value="2097152">
 
-                    <label for="contenido">Respuesta (máximo 500 caracteres)</label>
-                    <textarea id="contenido" name="contenido" maxlength="500" rows="5" required></textarea>
+                <label for="contenido">Respuesta (máximo 500 caracteres)</label>
+                <textarea id="contenido" name="contenido" maxlength="500" rows="5" required></textarea>
 
-                    <label for="archivos">Adjuntos (opcional)</label>
-                    <input type="file" id="archivos" name="archivos[]" multiple>
+                <label for="archivos">Adjuntos (opcional)</label>
+                <input type="file" id="archivos" name="archivos[]" multiple>
 
-                    <button type="submit" class="boton boton-primario">Responder</button>
-                </form>
-            <?php } else { ?>
-                <p>Tienes que iniciar sesión para responder.</p>
-                <button type="button" class="boton-iniciar-sesion" popovertarget="modal-login">Iniciar sesión / Registrarse</button>
-            <?php } ?>
+                <button type="submit" class="boton boton-primario">Responder</button>
+            </form>
         </section>
     </main>
 

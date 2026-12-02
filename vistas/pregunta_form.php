@@ -1,15 +1,11 @@
 <?php
-// VISTA: FORMULARIO DE PREGUNTA (crear o editar)
-// - pregunta_form.php        → formulario vacío que se envía a ../procs/pregunta_crear.php
-// - pregunta_form.php?id=X   → formulario relleno con la pregunta X que se envía a ../procs/pregunta_editar.php
-//                              (solo si la pregunta existe y es del usuario logueado)
-// Campos que envía: titulo, descripcion, id_categoria, archivos[] y, al editar, id_pregunta y borrar_adjuntos[].
+// Formulario para crear o editar una pregunta
 
 session_start();
 
 if (!isset($_SESSION['usuario'])) {
     $_SESSION['error'] = 'Tienes que iniciar sesión para publicar una pregunta.';
-    header('Location: foro.php');
+    header('Location: login.php');
     exit();
 }
 
@@ -99,23 +95,17 @@ if ($editando) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DevConnect - <?php echo $titulo_pagina; ?></title>
+    <title>Hexora - <?php echo $titulo_pagina; ?></title>
+    <link rel="icon" type="image/png" href="../img/favicon_hexora.png?v=2">
+    <!-- FontAwesome por CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="../styles/styles.css">
 </head>
 <body>
     <?php require_once 'componentes/header.php'; ?>
 
     <main class="contenedor-principal">
-        <?php
-        if (isset($_SESSION['error'])) {
-            echo "<div class='aviso aviso-error'>" . $_SESSION['error'] . "</div>";
-            unset($_SESSION['error']);
-        }
-        if (isset($_SESSION['exito'])) {
-            echo "<div class='aviso aviso-exito'>" . $_SESSION['exito'] . "</div>";
-            unset($_SESSION['exito']);
-        }
-        ?>
+        <?php require_once 'componentes/avisos.php'; ?>
 
         <h1><?php echo $titulo_pagina; ?></h1>
 
@@ -163,10 +153,11 @@ if ($editando) {
         </form>
 
         <?php if ($editando) { ?>
-            <a href="pregunta.php?id=<?php echo $id_pregunta; ?>" class="boton boton-secundario">Cancelar</a>
+            <a href="pregunta.php?id=<?php echo $id_pregunta; ?>" class="boton boton-secundario boton-cancelar-form">Cancelar</a>
         <?php } else { ?>
-            <a href="foro.php" class="boton boton-secundario">Cancelar</a>
+            <a href="foro.php" class="boton boton-secundario boton-cancelar-form">Cancelar</a>
         <?php } ?>
     </main>
+
 </body>
 </html>
