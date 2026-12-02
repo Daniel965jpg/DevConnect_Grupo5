@@ -1,6 +1,5 @@
 <?php
-// FUNCIONES DE SANEAMIENTO Y VALIDACIÓN
-// Aquí solo van funciones "puras": no usan la conexión, ni $_POST, ni redirigen.
+// Funciones de saneamiento y validación
 
 // Quita espacios sobrantes y convierte los caracteres especiales en entidades HTML (evita XSS)
 function limpiarDato($dato) {
@@ -49,11 +48,33 @@ function correoNoValido($correo) {
     return $error;
 }
 
+// Devuelve la ruta de la foto de perfil para el src de la imagen
+function rutaFoto($foto) {
+    if ($foto == 'default.jpg') {
+        $ruta = '../img/default.jpg';
+    } else {
+        $ruta = '../uploads/' . htmlspecialchars($foto);
+    }
+    return $ruta;
+}
 
+// Devuelve true si el archivo es una imagen (por su extensión)
+function esImagen($nombre) {
+    $array_fichero = explode('.', $nombre);
+    $extension = strtolower(end($array_fichero));
+    if (in_array($extension, array('jpg', 'jpeg', 'png', 'gif', 'webp'))) {
+        $es_imagen = true;
+    } else {
+        $es_imagen = false;
+    }
+    return $es_imagen;
+}
+
+// Sube un fichero a la carpeta destino; devuelve ok, nombre nuevo y error
 function subirArchivo($archivo, $extensionesPermitidas, $tamanoMax, $carpetaDestino) {
     $resultado = array('ok' => false, 'nombre' => '', 'error' => '');
 
-    // Primero miramos si PHP ha tenido algún problema al recibir el fichero
+    // Errores de subida de PHP
     if ($archivo['error'] !== UPLOAD_ERR_OK) {
         switch ($archivo['error']) {
             case UPLOAD_ERR_INI_SIZE:
@@ -79,14 +100,13 @@ function subirArchivo($archivo, $extensionesPermitidas, $tamanoMax, $carpetaDest
         return $resultado;
     }
 
-    // Tamaño: el MAX_FILE_SIZE del formulario se puede saltar, así que lo volvemos a comprobar aquí
+    // Tamaño (el MAX_FILE_SIZE del formulario se puede saltar)
     if ($archivo['size'] > $tamanoMax) {
         $resultado['error'] = 'El fichero excede el tamaño máximo permitido.';
         return $resultado;
     }
 
-    // Extensión: con explode() + end() cogemos lo que va después del último punto
-    //    (así "foto.php.jpg" da "jpg" y no "php")
+    // Extensión: lo que va después del último punto
     $array_fichero = explode('.', $archivo['name']);
     $extension = strtolower(end($array_fichero));
 
@@ -95,10 +115,10 @@ function subirArchivo($archivo, $extensionesPermitidas, $tamanoMax, $carpetaDest
         return $resultado;
     }
 
-    // Renombramos con uniqid() para que dos ficheros con el mismo nombre no se pisen
+    // Nombre único para que no se pisen
     $nombre_nuevo = uniqid() . '.' . $extension;
 
-    // Lo movemos de la carpeta temporal a la carpeta definitiva
+    // Mover a la carpeta definitiva
     if (move_uploaded_file($archivo['tmp_name'], $carpetaDestino . $nombre_nuevo)) {
         $resultado['ok'] = true;
         $resultado['nombre'] = $nombre_nuevo;
@@ -109,9 +129,7 @@ function subirArchivo($archivo, $extensionesPermitidas, $tamanoMax, $carpetaDest
     return $resultado;
 }
 
-// Borra un fichero del servidor si existe (por ejemplo al eliminar un adjunto o cambiar la foto de perfil).
-// Comprobamos antes con file_exists() porque unlink() da un warning si el fichero no está.
-// Devuelve true si lo ha borrado y false si no existía.
+// Borra un fichero si existe; devuelve true si lo ha borrado y false si no existía
 function eliminarArchivo($ruta) {
     if (file_exists($ruta)) {
         unlink($ruta);

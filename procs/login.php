@@ -1,7 +1,5 @@
 <?php
-// PROCESO: LOGIN
-// Lo llama el formulario de inicio de sesión del modal (vistas/componentes/modal_login.php).
-// Comprueba correo y contraseña y, si son correctos, guarda el id del usuario en la sesión.
+// Inicio de sesión
 
 session_start();
 
@@ -11,9 +9,9 @@ if (isset($_SESSION['usuario'])) {
     exit();
 }
 
-// Si se entra al archivo sin enviar el formulario, de vuelta al foro
+// Si se entra al archivo sin enviar el formulario, de vuelta al login
 if (!isset($_POST['correo']) || !isset($_POST['contrasena'])) {
-    header('Location: ../vistas/foro.php');
+    header('Location: ../vistas/login.php');
     exit();
 }
 
@@ -26,13 +24,13 @@ $contrasena = $_POST['contrasena'];
 
 if (loginCamposVacios($correo, $contrasena)) {
     $_SESSION['error'] = 'Rellena el correo y la contraseña.';
-    header('Location: ../vistas/foro.php');
+    header('Location: ../vistas/login.php');
     exit();
 }
 
 if (correoNoValido($correo)) {
     $_SESSION['error'] = 'El formato del correo no es válido.';
-    header('Location: ../vistas/foro.php');
+    header('Location: ../vistas/login.php');
     exit();
 }
 
@@ -58,6 +56,6 @@ if ($stmt->rowCount() === 1) {
 
 // Mismo mensaje tanto si falla el correo como la contraseña, para no dar pistas
 $_SESSION['error'] = 'Correo o contraseña incorrectos.';
-header('Location: ../vistas/foro.php');
+header('Location: ../vistas/login.php');
 exit();
 ?>

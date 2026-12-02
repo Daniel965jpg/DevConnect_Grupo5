@@ -1,0 +1,13 @@
+# Archivos subidos por los usuarios (se conserva solo la carpeta)
+uploads/*
+!uploads/.gitkeep
+
+# Temporales y del sistema
+*.log
+*.tmp
+*.bak
+*.swp
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/

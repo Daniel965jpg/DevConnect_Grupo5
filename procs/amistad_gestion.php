@@ -1,22 +1,11 @@
 <?php
-// PROCESO: GESTIÓN DE AMISTADES
-// Lo llaman los formularios de vistas/usuarios.php (y más adelante vistas/perfil.php).
-// Recibe:
-//   - accion     → 'enviar', 'aceptar', 'rechazar', 'eliminar' o 'bloquear'
-//   - id_usuario → el otro usuario
-//   - origen     → (opcional) 'perfil' para volver a perfil.php?id=X en vez de a usuarios.php
-//
-// Cómo usamos la tabla amistades (una sola fila por pareja de usuarios):
-//   - pendiente → id_solicitante envió la solicitud a id_destinatario
-//   - aceptada  → son amigos (da igual quién la envió)
-//   - bloqueado → id_solicitante ha bloqueado a id_destinatario
-//   - Rechazar, eliminar y desbloquear borran la fila, así se puede volver a empezar de cero.
+// Gestión de amistades: enviar, aceptar, rechazar, eliminar y bloquear
 
 session_start();
 
 if (!isset($_SESSION['usuario'])) {
     $_SESSION['error'] = 'Tienes que iniciar sesión para gestionar amistades.';
-    header('Location: ../vistas/foro.php');
+    header('Location: ../vistas/login.php');
     exit();
 }
 
@@ -36,6 +25,8 @@ $id_otro = limpiarDato($_POST['id_usuario']);
 $volver = '../vistas/usuarios.php';
 if (isset($_POST['origen']) && $_POST['origen'] == 'perfil') {
     $volver = '../vistas/perfil.php?id=' . $id_otro;
+} elseif (isset($_POST['origen']) && $_POST['origen'] == 'chat') {
+    $volver = '../vistas/chat.php?vista=solicitudes';
 }
 
 $acciones_validas = array('enviar', 'aceptar', 'rechazar', 'eliminar', 'bloquear');
@@ -53,7 +44,7 @@ if ($id_otro == $mi_id) {
 }
 
 try {
-    // 1. El otro usuario tiene que existir
+    // El otro usuario tiene que existir
     $sql = "SELECT id_usuario, username FROM usuarios WHERE id_usuario = :id_usuario";
     $stmt = $conexion->prepare($sql);
     $stmt->bindParam(':id_usuario', $id_otro);
@@ -66,7 +57,7 @@ try {
         exit();
     }
 
-    // 2. Relación actual entre los dos (puede estar guardada en cualquiera de los dos sentidos)
+    // Relación actual entre los dos (en cualquier sentido)
     $sql = "SELECT id_amistad, id_solicitante, id_destinatario, estado FROM amistades
             WHERE (id_solicitante = :yo1 AND id_destinatario = :otro1)
                OR (id_solicitante = :otro2 AND id_destinatario = :yo2)";
@@ -82,8 +73,7 @@ try {
     die();
 }
 
-// 3. Comprobar que la acción tiene sentido según la relación actual.
-//    Si algo no cuadra guardamos el error y redirigimos sin tocar la BD.
+// Comprobación de que la acción tiene sentido según la relación
 $error = '';
 
 if ($accion == 'enviar') {
@@ -121,7 +111,7 @@ if ($amistad) {
     $id_amistad = $amistad['id_amistad'];
 }
 
-// 4. Aplicar el cambio. En cada caso solo se ejecuta UNA sentencia → sin transacción.
+// Aplicación del cambio
 try {
     if ($accion == 'enviar') {
         $sql = "INSERT INTO amistades (id_solicitante, id_destinatario, estado) VALUES (:yo, :otro, 'pendiente')";

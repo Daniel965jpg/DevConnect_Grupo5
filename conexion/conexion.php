@@ -1,6 +1,5 @@
 <?php
-// CONEXIÓN A LA BASE DE DATOS
-// Se incluye con require_once en todas las vistas y procesos que necesiten consultar la BD.
+// Conexión a la base de datos con PDO
 
 $host = 'localhost';
 $dbname = 'db_devconnect';

@@ -1,14 +1,11 @@
 <?php
-// PROCESO: EDITAR MI PERFIL
-// Lo llama el formulario "Editar mis datos" de vistas/perfil.php.
-// Recibe por POST: username, nom_real, correo y, opcionalmente, un fichero "foto".
-// Solo se puede editar el perfil del usuario con la sesión iniciada (id guardado en $_SESSION['usuario']).
+// Edición del perfil del usuario
 
 session_start();
 
 if (!isset($_SESSION['usuario'])) {
     $_SESSION['error'] = 'Tienes que iniciar sesión.';
-    header('Location: ../vistas/foro.php');
+    header('Location: ../vistas/login.php');
     exit();
 }
 
@@ -27,7 +24,7 @@ $correo = limpiarDato($_POST['correo']);
 
 $volver = '../vistas/perfil.php';
 
-// 1. Validaciones en el servidor (las mismas que en el registro)
+// Validaciones en el servidor (las mismas que en el registro)
 if (empty($username) || empty($nom_real) || empty($correo)) {
     $_SESSION['error'] = 'El nombre de usuario, el nombre real y el correo son obligatorios.';
     header('Location: ' . $volver);
@@ -60,7 +57,7 @@ if (mb_strlen($correo) > 150 || correoNoValido($correo)) {
 }
 
 try {
-    // 2. Cargar mi usuario (para saber cuál es mi foto actual)
+    // Carga de mi usuario (para saber cuál es mi foto actual)
     $sql = "SELECT foto_perfil FROM usuarios WHERE id_usuario = :id_usuario";
     $stmt = $conexion->prepare($sql);
     $stmt->bindParam(':id_usuario', $mi_id);
@@ -73,7 +70,7 @@ try {
         exit();
     }
 
-    // 3. Que el username y el correo no los use OTRO usuario (el mío no cuenta)
+    // Username y correo no los puede usar OTRO usuario
     $sql = "SELECT id_usuario FROM usuarios WHERE (username = :username OR correo = :correo) AND id_usuario != :id_usuario";
     $stmt = $conexion->prepare($sql);
     $stmt->bindParam(':username', $username);
@@ -92,7 +89,7 @@ if ($repetido) {
     exit();
 }
 
-// 4. Foto nueva (opcional). Si no se elige fichero, se deja la que había.
+// Foto nueva (opcional); si no se elige, se deja la que había
 $foto_nueva = '';
 
 if (isset($_FILES['foto']) && $_FILES['foto']['error'] != UPLOAD_ERR_NO_FILE) {
@@ -110,7 +107,7 @@ if (isset($_FILES['foto']) && $_FILES['foto']['error'] != UPLOAD_ERR_NO_FILE) {
     $foto_nueva = $resultado['nombre'];
 }
 
-// 5. Guardar los cambios
+// Guardado de los cambios
 try {
     if ($foto_nueva != '') {
         $sql = "UPDATE usuarios SET username = :username, nom_real = :nom_real, correo = :correo, foto_perfil = :foto_perfil WHERE id_usuario = :id_usuario";
@@ -135,7 +132,7 @@ try {
     die();
 }
 
-// 6. Con la foto nueva ya guardada en la BD, se borra la anterior (nunca la de por defecto, que está en img/)
+// Borrado de la foto anterior (nunca la de por defecto, que está en img/)
 if ($foto_nueva != '' && !empty($yo['foto_perfil']) && $yo['foto_perfil'] != 'default.jpg') {
     eliminarArchivo('../uploads/' . $yo['foto_perfil']);
 }

@@ -1,7 +1,7 @@
 <?php
-session_start();    // iniciamos la sesión
-session_unset();    // borra las variables de sesión
-session_destroy();  // destruye la sesión
-header('Location: ../vistas/foro.php');
+session_start();
+session_unset();
+session_destroy();
+header('Location: ../vistas/login.php');
 exit();
 ?>
