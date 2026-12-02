@@ -1,14 +1,11 @@
 <?php
-// PROCESO: ENVIAR MENSAJE DE CHAT
-// Lo llama el formulario de vistas/chat.php?usuario=X.
-// Recibe: id_receptor, contenido (puede ir vacío si se manda algún archivo) y archivos[].
-// Solo se puede escribir a amigos con la amistad aceptada.
+// Envío de mensajes de chat (solo entre amigos)
 
 session_start();
 
 if (!isset($_SESSION['usuario'])) {
     $_SESSION['error'] = 'Tienes que iniciar sesión para usar el chat.';
-    header('Location: ../vistas/foro.php');
+    header('Location: ../vistas/login.php');
     exit();
 }
 
@@ -24,7 +21,7 @@ $mi_id = $_SESSION['usuario'];
 $id_receptor = limpiarDato($_POST['id_receptor']);
 $contenido = limpiarDato($_POST['contenido']);
 
-// 1. Tiene que haber una amistad ACEPTADA entre los dos (en cualquiera de los dos sentidos)
+// Comprobación de amistad aceptada entre los dos
 try {
     $sql = "SELECT id_amistad FROM amistades
             WHERE estado = 'aceptada'
@@ -57,7 +54,7 @@ if (mb_strlen($contenido) > 250) {
     exit();
 }
 
-// 2. Subir los adjuntos (si hay), igual que en las respuestas del foro
+// Subida de adjuntos
 $extensiones_permitidas = array('jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'txt', 'zip');
 $tamano_maximo = 2 * 1024 * 1024; // 2 MB
 $subidos = array();
@@ -94,7 +91,7 @@ if (isset($_FILES['archivos'])) {
     }
 }
 
-// 3. El texto puede ir vacío solo si se manda al menos un archivo
+// El texto puede ir vacío solo si hay archivo
 $hay_adjuntos = false;
 if (count($subidos) > 0) {
     $hay_adjuntos = true;
@@ -111,8 +108,7 @@ if (empty($contenido)) {
     $contenido = null;
 }
 
-// 4. Guardar en la BD. Mensaje solo → un INSERT sin transacción.
-//    Mensaje + adjuntos → varios INSERT encadenados dentro de una transacción.
+// Guardado en la BD (transacción si hay adjuntos)
 try {
     if ($hay_adjuntos) {
         $conexion->beginTransaction();

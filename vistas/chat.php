@@ -1,14 +1,11 @@
 <?php
-// VISTA: CHAT PRIVADO
-// Privada (hace falta sesión). A la izquierda la lista de amigos aceptados y, si se elige uno
-// con chat.php?usuario=X, el historial de mensajes con él y el formulario para escribirle.
-// El formulario se envía a ../procs/chat_enviar.php con id_receptor, contenido y archivos[].
+// Vista del chat a pantalla completa (lista de amigos y conversación)
 
 session_start();
 
 if (!isset($_SESSION['usuario'])) {
     $_SESSION['error'] = 'Tienes que iniciar sesión para usar el chat.';
-    header('Location: foro.php');
+    header('Location: login.php');
     exit();
 }
 
@@ -17,23 +14,122 @@ require_once '../includes/funciones.php';
 
 $mi_id = $_SESSION['usuario'];
 
+// Pestaña de la columna izquierda: por defecto "chats"
+$vista = 'chats';
+if (isset($_GET['vista']) && $_GET['vista'] == 'solicitudes') {
+    $vista = 'solicitudes';
+}
+
+// Texto del buscador de usuarios (va por GET porque solo es una búsqueda)
+$buscar = '';
+if (isset($_GET['buscar'])) {
+    $buscar = limpiarDato($_GET['buscar']);
+}
+
+$resultados = array();
+$amigos = array();
+$recibidas = array();
+$enviadas = array();
+
+// Mi nombre y foto ya los carga componentes/header.php ($usuario_header y $foto_header)
+
 try {
-    // 1. Mis amigos: los usuarios con los que tengo una amistad aceptada en cualquiera de los dos sentidos
-    $sql = "SELECT id_usuario, username, foto_perfil FROM usuarios
-            WHERE id_usuario IN (SELECT id_destinatario FROM amistades WHERE id_solicitante = :yo1 AND estado = 'aceptada')
-               OR id_usuario IN (SELECT id_solicitante FROM amistades WHERE id_destinatario = :yo2 AND estado = 'aceptada')
-            ORDER BY username";
-    $stmt = $conexion->prepare($sql);
-    $stmt->bindParam(':yo1', $mi_id);
-    $stmt->bindParam(':yo2', $mi_id);
-    $stmt->execute();
-    $amigos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // Buscador: usuarios cuyo username o nombre real contiene el texto (menos yo)
+    if (!empty($buscar)) {
+        $buscar_like = '%' . $buscar . '%';
+        $sql = "SELECT id_usuario, username, nom_real, foto_perfil FROM usuarios
+                WHERE (username LIKE :buscar_username OR nom_real LIKE :buscar_nombre) AND id_usuario != :yo
+                ORDER BY username";
+        $stmt = $conexion->prepare($sql);
+        $stmt->bindParam(':buscar_username', $buscar_like);
+        $stmt->bindParam(':buscar_nombre', $buscar_like);
+        $stmt->bindParam(':yo', $mi_id);
+        $stmt->execute();
+        $resultados = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Relación con cada resultado (preparada una vez fuera, ejecutada en cada vuelta)
+        $sql = "SELECT id_solicitante, estado FROM amistades
+                WHERE (id_solicitante = :yo1 AND id_destinatario = :otro1)
+                   OR (id_solicitante = :otro2 AND id_destinatario = :yo2)";
+        $stmt_relacion = $conexion->prepare($sql);
+
+        foreach ($resultados as $i => $resultado) {
+            $id_otro = $resultado['id_usuario'];
+            $stmt_relacion->bindParam(':yo1', $mi_id);
+            $stmt_relacion->bindParam(':otro1', $id_otro);
+            $stmt_relacion->bindParam(':otro2', $id_otro);
+            $stmt_relacion->bindParam(':yo2', $mi_id);
+            $stmt_relacion->execute();
+            // false si no hay ninguna relación entre los dos
+            $resultados[$i]['amistad'] = $stmt_relacion->fetch(PDO::FETCH_ASSOC);
+        }
+    }
+
+    if ($vista == 'chats') {
+        // Mis amigos: amistad aceptada en cualquier sentido
+        $sql = "SELECT id_usuario, username, foto_perfil FROM usuarios
+                WHERE id_usuario IN (SELECT id_destinatario FROM amistades WHERE id_solicitante = :yo1 AND estado = 'aceptada')
+                   OR id_usuario IN (SELECT id_solicitante FROM amistades WHERE id_destinatario = :yo2 AND estado = 'aceptada')
+                ORDER BY username";
+        $stmt = $conexion->prepare($sql);
+        $stmt->bindParam(':yo1', $mi_id);
+        $stmt->bindParam(':yo2', $mi_id);
+        $stmt->execute();
+        $amigos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Último mensaje y mensajes sin leer de cada amigo (las dos consultas se preparan una vez fuera del foreach)
+        $sql = "SELECT id_emisor, contenido, fecha_envio, eliminado FROM mensajes
+                WHERE (id_emisor = :yo1 AND id_receptor = :otro1)
+                   OR (id_emisor = :otro2 AND id_receptor = :yo2)
+                ORDER BY fecha_envio DESC, id_mensaje DESC
+                LIMIT 1";
+        $stmt_ultimo = $conexion->prepare($sql);
+
+        $sql = "SELECT COUNT(*) AS total FROM mensajes
+                WHERE id_emisor = :otro AND id_receptor = :yo AND leido = 0 AND eliminado = 0";
+        $stmt_no_leidos = $conexion->prepare($sql);
+
+        foreach ($amigos as $i => $fila_amigo) {
+            $id_otro = $fila_amigo['id_usuario'];
+
+            $stmt_ultimo->bindParam(':yo1', $mi_id);
+            $stmt_ultimo->bindParam(':otro1', $id_otro);
+            $stmt_ultimo->bindParam(':otro2', $id_otro);
+            $stmt_ultimo->bindParam(':yo2', $mi_id);
+            $stmt_ultimo->execute();
+            $amigos[$i]['ultimo'] = $stmt_ultimo->fetch(PDO::FETCH_ASSOC);
+
+            $stmt_no_leidos->bindParam(':otro', $id_otro);
+            $stmt_no_leidos->bindParam(':yo', $mi_id);
+            $stmt_no_leidos->execute();
+            $fila = $stmt_no_leidos->fetch(PDO::FETCH_ASSOC);
+            $amigos[$i]['no_leidos'] = $fila['total'];
+        }
+    } else {
+        // Solicitudes que me han enviado A MÍ y siguen pendientes
+        $sql = "SELECT id_usuario, username, foto_perfil FROM usuarios
+                WHERE id_usuario IN (SELECT id_solicitante FROM amistades WHERE id_destinatario = :yo AND estado = 'pendiente')
+                ORDER BY username";
+        $stmt = $conexion->prepare($sql);
+        $stmt->bindParam(':yo', $mi_id);
+        $stmt->execute();
+        $recibidas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Solicitudes que he enviado yo y todavía no han contestado
+        $sql = "SELECT id_usuario, username, foto_perfil FROM usuarios
+                WHERE id_usuario IN (SELECT id_destinatario FROM amistades WHERE id_solicitante = :yo AND estado = 'pendiente')
+                ORDER BY username";
+        $stmt = $conexion->prepare($sql);
+        $stmt->bindParam(':yo', $mi_id);
+        $stmt->execute();
+        $enviadas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 } catch (PDOException $e) {
-    echo "Error al cargar los amigos: " . $e->getMessage();
+    echo "Error al cargar el chat: " . $e->getMessage();
     die();
 }
 
-// 2. Si se ha elegido un amigo, comprobamos que de verdad lo es y cargamos la conversación
+// Si se ha elegido un amigo, comprobamos que lo es y cargamos la conversación
 $amigo = false;
 $mensajes = array();
 
@@ -66,18 +162,22 @@ if (isset($_GET['usuario'])) {
 
     try {
         // Datos del amigo para la cabecera de la conversación
-        $sql = "SELECT id_usuario, username FROM usuarios WHERE id_usuario = :id_amigo";
+        $sql = "SELECT id_usuario, username, nom_real, foto_perfil FROM usuarios WHERE id_usuario = :id_amigo";
         $stmt = $conexion->prepare($sql);
         $stmt->bindParam(':id_amigo', $id_amigo);
         $stmt->execute();
         $amigo = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        // Mensajes entre los dos (los que yo le mando y los que él me manda), del más antiguo al más nuevo
-        $sql = "SELECT id_mensaje, id_emisor, contenido, fecha_envio, eliminado FROM mensajes
-                WHERE (id_emisor = :yo1 AND id_receptor = :otro1)
-                   OR (id_emisor = :otro2 AND id_receptor = :yo2)
-                ORDER BY fecha_envio ASC, id_mensaje ASC";
+        // Mensajes entre los dos, del más antiguo al más nuevo, con total_likes y mi_like
+        $sql = "SELECT mensajes.id_mensaje, mensajes.id_emisor, mensajes.contenido, mensajes.fecha_envio, mensajes.eliminado,
+                       (SELECT COUNT(*) FROM likes_mensajes WHERE likes_mensajes.id_mensaje = mensajes.id_mensaje) AS total_likes,
+                       (SELECT COUNT(*) FROM likes_mensajes WHERE likes_mensajes.id_mensaje = mensajes.id_mensaje AND likes_mensajes.id_usuario = :yo3) AS mi_like
+                FROM mensajes
+                WHERE (mensajes.id_emisor = :yo1 AND mensajes.id_receptor = :otro1)
+                   OR (mensajes.id_emisor = :otro2 AND mensajes.id_receptor = :yo2)
+                ORDER BY mensajes.fecha_envio ASC, mensajes.id_mensaje ASC";
         $stmt = $conexion->prepare($sql);
+        $stmt->bindParam(':yo3', $mi_id);
         $stmt->bindParam(':yo1', $mi_id);
         $stmt->bindParam(':otro1', $id_amigo);
         $stmt->bindParam(':otro2', $id_amigo);
@@ -100,145 +200,37 @@ if (isset($_GET['usuario'])) {
         die();
     }
 }
+
+// Las pestañas conservan la conversación abierta (si la hay) para no cerrarla al cambiar de pestaña
+$extra_url = '';
+if ($amigo) {
+    $extra_url = '&usuario=' . $amigo['id_usuario'];
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DevConnect - Chat</title>
+    <title>Hexora - Chat</title>
+    <link rel="icon" type="image/png" href="../img/favicon_hexora.png?v=2">
+    <!-- FontAwesome por CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="../styles/styles.css">
 </head>
-<body>
+<body class="pagina-chat-completa">
     <?php require_once 'componentes/header.php'; ?>
 
-    <main class="contenedor-principal pagina-chat">
-        <?php
-        if (isset($_SESSION['error'])) {
-            echo "<div class='aviso aviso-error'>" . $_SESSION['error'] . "</div>";
-            unset($_SESSION['error']);
-        }
-        if (isset($_SESSION['exito'])) {
-            echo "<div class='aviso aviso-exito'>" . $_SESSION['exito'] . "</div>";
-            unset($_SESSION['exito']);
-        }
-        ?>
+    <!-- conversacion-abierta: en el móvil solo se ve una columna (la lista o la conversación) -->
+    <main class="app-chat<?php if ($amigo) { echo ' conversacion-abierta'; } ?>">
+        <?php require_once 'componentes/chat_lista.php'; ?>
 
-        <h1>Chat</h1>
-
-        <!-- LISTA DE AMIGOS -->
-        <aside class="lista-amigos">
-            <h2>Mis amigos</h2>
-            <?php if (count($amigos) == 0) { ?>
-                <p>Todavía no tienes amigos. Búscalos en <a href="usuarios.php">Usuarios</a>.</p>
-            <?php } ?>
-            <ul>
-                <?php foreach ($amigos as $fila_amigo) { ?>
-                    <?php
-                    if ($fila_amigo['foto_perfil'] == 'default.jpg') {
-                        $foto = '../img/default.jpg';
-                    } else {
-                        $foto = '../uploads/' . htmlspecialchars($fila_amigo['foto_perfil']);
-                    }
-                    ?>
-                    <li>
-                        <!-- Pasa por un proceso que marca como leídos sus mensajes y vuelve aquí -->
-                        <a href="../procs/chat_leer.php?usuario=<?php echo $fila_amigo['id_usuario']; ?>">
-                            <img src="<?php echo $foto; ?>" alt="Foto de <?php echo $fila_amigo['username']; ?>" width="30" height="30">
-                            <?php echo $fila_amigo['username']; ?>
-                        </a>
-                    </li>
-                <?php } ?>
-            </ul>
-        </aside>
-
-        <!-- CONVERSACIÓN -->
-        <section class="conversacion">
-            <?php if (!$amigo) { ?>
-                <p>Elige un amigo de la lista para ver la conversación.</p>
-            <?php } else { ?>
-                <h2>Conversación con <?php echo $amigo['username']; ?></h2>
-
-                <?php if (count($mensajes) == 0) { ?>
-                    <p>Aún no hay mensajes. ¡Escribe el primero!</p>
-                <?php } ?>
-
-                <?php foreach ($mensajes as $mensaje) { ?>
-                    <?php
-                    // Clase distinta según quién lo ha enviado, para poder ponerlos a un lado u otro con CSS
-                    if ($mensaje['id_emisor'] == $mi_id) {
-                        $clase = 'mensaje mensaje-mio';
-                        $autor = 'Tú';
-                    } else {
-                        $clase = 'mensaje mensaje-otro';
-                        $autor = $amigo['username'];
-                    }
-                    ?>
-                    <div class="<?php echo $clase; ?>">
-                        <p>
-                            <strong><?php echo $autor; ?></strong>
-                            · <?php echo date('d/m/Y H:i', strtotime($mensaje['fecha_envio'])); ?>
-                        </p>
-
-                        <?php if ($mensaje['eliminado'] == 1) { ?>
-                            <!-- Borrado lógico: el mensaje sigue en la BD pero no se enseña su contenido -->
-                            <p><em>Mensaje eliminado</em></p>
-                        <?php } else { ?>
-                            <?php if (!empty($mensaje['contenido'])) { ?>
-                                <p><?php echo nl2br($mensaje['contenido']); ?></p>
-                            <?php } ?>
-
-                            <?php if (count($mensaje['adjuntos']) > 0) { ?>
-                                <ul>
-                                    <?php foreach ($mensaje['adjuntos'] as $adjunto) { ?>
-                                        <?php
-                                        // Si la extensión es de imagen se muestra la miniatura; si no, el nombre del archivo
-                                        $partes = explode('.', $adjunto['ruta_archivo']);
-                                        $extension = strtolower(end($partes));
-                                        ?>
-                                        <li>
-                                            <a href="../uploads/<?php echo htmlspecialchars($adjunto['ruta_archivo']); ?>" target="_blank" rel="noopener noreferrer">
-                                                <?php if (in_array($extension, array('jpg', 'jpeg', 'png', 'gif', 'webp'))) { ?>
-                                                    <img src="../uploads/<?php echo htmlspecialchars($adjunto['ruta_archivo']); ?>" alt="<?php echo htmlspecialchars($adjunto['nombre_original']); ?>" width="200">
-                                                <?php } else { ?>
-                                                    <?php echo htmlspecialchars($adjunto['nombre_original']); ?>
-                                                <?php } ?>
-                                            </a>
-                                        </li>
-                                    <?php } ?>
-                                </ul>
-                            <?php } ?>
-
-                            <?php if ($mensaje['id_emisor'] == $mi_id) { ?>
-                                <!-- Solo se pueden borrar los mensajes propios que no estén ya eliminados -->
-                                <form action="../procs/mensaje_eliminar.php" method="POST">
-                                    <input type="hidden" name="id_mensaje" value="<?php echo $mensaje['id_mensaje']; ?>">
-                                    <input type="hidden" name="id_receptor" value="<?php echo $amigo['id_usuario']; ?>">
-                                    <button type="submit" class="boton-peligro boton-pequeno">Eliminar</button>
-                                </form>
-                            <?php } ?>
-                        <?php } ?>
-                    </div>
-                <?php } ?>
-
-                <!-- Ancla para que al redirigir con chat.php?usuario=X#fin la página baje al último mensaje -->
-                <div id="fin"></div>
-
-                <!-- El texto puede ir vacío si se manda solo un archivo (contenido admite NULL en la BD) -->
-                <form action="../procs/chat_enviar.php" method="POST" enctype="multipart/form-data" class="formulario">
-                    <input type="hidden" name="id_receptor" value="<?php echo $amigo['id_usuario']; ?>">
-                    <input type="hidden" name="MAX_FILE_SIZE" value="2097152">
-
-                    <label for="contenido">Mensaje (máximo 250 caracteres)</label>
-                    <textarea id="contenido" name="contenido" maxlength="250" rows="3"></textarea>
-
-                    <label for="archivos">Adjuntos (opcional)</label>
-                    <input type="file" id="archivos" name="archivos[]" multiple>
-
-                    <button type="submit">Enviar</button>
-                </form>
-            <?php } ?>
-        </section>
+        <?php require_once 'componentes/chat_conversacion.php'; ?>
     </main>
+
+    <?php if ($amigo) { ?>
+        <!-- La recarga automática solo tiene sentido con una conversación abierta -->
+        <script src="../js/chat.js"></script>
+    <?php } ?>
 </body>
 </html>

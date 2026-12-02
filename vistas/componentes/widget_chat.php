@@ -1,17 +1,12 @@
 <?php
-// COMPONENTE: WIDGET DE CHAT
-// Ventanita plegable con mis amigos, el último mensaje de cada conversación y un envío rápido.
-// Sin JavaScript: <details>/<summary> hace que se abra y se cierre con un clic.
-// Se incluye desde las vistas DESPUÉS de session_start() y del require de la conexión
-// (igual que header.php). Las variables llevan el sufijo _widget para no pisar las de la vista.
-// El envío rápido va a ../procs/chat_enviar.php (id_receptor y contenido), que vuelve a chat.php?usuario=X#fin.
+// Widget plegable de chat con amigos y envío rápido
 
 if (isset($_SESSION['usuario'])) {
     $id_widget = $_SESSION['usuario'];
 
     try {
-        // 1. Mis amigos (amistad aceptada en cualquiera de los dos sentidos)
-        $sql_widget = "SELECT id_usuario, username FROM usuarios
+        // Mis amigos (amistad aceptada en cualquier sentido)
+        $sql_widget = "SELECT id_usuario, username, foto_perfil FROM usuarios
                        WHERE id_usuario IN (SELECT id_destinatario FROM amistades WHERE id_solicitante = :yo1 AND estado = 'aceptada')
                           OR id_usuario IN (SELECT id_solicitante FROM amistades WHERE id_destinatario = :yo2 AND estado = 'aceptada')
                        ORDER BY username";
@@ -21,8 +16,7 @@ if (isset($_SESSION['usuario'])) {
         $stmt_widget->execute();
         $amigos_widget = $stmt_widget->fetchAll(PDO::FETCH_ASSOC);
 
-        // 2. Para cada amigo: último mensaje y cuántos suyos tengo sin leer.
-        //    Las dos consultas se preparan una vez fuera del foreach y se ejecutan dentro.
+        // Último mensaje y mensajes sin leer de cada amigo
         $sql_widget = "SELECT id_emisor, contenido, eliminado FROM mensajes
                        WHERE (id_emisor = :yo1 AND id_receptor = :otro1)
                           OR (id_emisor = :otro2 AND id_receptor = :yo2)
@@ -55,18 +49,39 @@ if (isset($_SESSION['usuario'])) {
         echo "Error al cargar el chat: " . $e->getMessage();
         die();
     }
+
+    // Total de mensajes sin leer de todos los amigos, para el circulito del botón
+    $total_no_leidos_widget = 0;
+    foreach ($amigos_widget as $amigo_widget) {
+        $total_no_leidos_widget = $total_no_leidos_widget + $amigo_widget['no_leidos'];
+    }
 ?>
 <aside class="widget-chat">
     <details>
-        <summary>Chat (<?php echo count($amigos_widget); ?> amigos)</summary>
+        <summary>
+            <i class="fa-solid fa-comments"></i> Chat
+            <?php if ($total_no_leidos_widget > 0) { ?>
+                <span class="contador-no-leidos"><?php echo $total_no_leidos_widget; ?></span>
+            <?php } ?>
+        </summary>
+
+        <!-- Cabecera del widget con el botón para pasar al chat a pantalla completa -->
+        <div class="widget-cabecera">
+            <strong>Mis chats</strong>
+            <a href="chat.php" class="widget-ampliar" title="Abrir el chat completo">
+                <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Ampliar
+            </a>
+        </div>
 
         <?php if (count($amigos_widget) == 0) { ?>
-            <p>Aún no tienes amigos. Búscalos en <a href="usuarios.php">Usuarios</a>.</p>
+            <p class="texto-vacio">Aún no tienes amigos. Búscalos en <a href="usuarios.php">Usuarios</a>.</p>
         <?php } ?>
 
         <ul>
             <?php foreach ($amigos_widget as $amigo_widget) { ?>
                 <?php
+                $foto_widget = rutaFoto($amigo_widget['foto_perfil']);
+
                 // Texto de vista previa del último mensaje
                 $ultimo_widget = $amigo_widget['ultimo'];
                 if (!$ultimo_widget) {
@@ -86,28 +101,33 @@ if (isset($_SESSION['usuario'])) {
                 }
                 ?>
                 <li>
-                    <a href="../procs/chat_leer.php?usuario=<?php echo $amigo_widget['id_usuario']; ?>">
-                        <strong><?php echo $amigo_widget['username']; ?></strong>
+                    <a href="../procs/chat_leer.php?usuario=<?php echo $amigo_widget['id_usuario']; ?>" class="widget-amigo">
+                        <img src="<?php echo $foto_widget; ?>" alt="Foto de <?php echo $amigo_widget['username']; ?>" class="foto-usuario" width="34" height="34">
+                        <span class="widget-amigo-texto">
+                            <strong><?php echo $amigo_widget['username']; ?></strong>
+                            <span><?php echo $previa_widget; ?></span>
+                        </span>
+                        <?php if ($amigo_widget['no_leidos'] > 0) { ?>
+                            <span class="contador-no-leidos" title="Mensajes sin leer"><?php echo $amigo_widget['no_leidos']; ?></span>
+                        <?php } ?>
                     </a>
-                    <?php if ($amigo_widget['no_leidos'] > 0) { ?>
-                        <span>(<?php echo $amigo_widget['no_leidos']; ?> sin leer)</span>
-                    <?php } ?>
-                    <p><?php echo $previa_widget; ?></p>
 
                     <?php // Envío rápido: otro details dentro para que el formulario solo se vea si se pide ?>
-                    <details>
+                    <details class="widget-responder">
                         <summary>Responder</summary>
                         <form action="../procs/chat_enviar.php" method="POST">
                             <input type="hidden" name="id_receptor" value="<?php echo $amigo_widget['id_usuario']; ?>">
                             <textarea name="contenido" maxlength="250" rows="2" required></textarea>
-                            <button type="submit">Enviar</button>
+                            <button type="submit" class="boton-enviar" title="Enviar"><i class="fa-solid fa-paper-plane"></i></button>
                         </form>
                     </details>
                 </li>
             <?php } ?>
         </ul>
 
-        <a href="chat.php">Abrir el chat completo</a>
+        <a href="chat.php" class="boton boton-primario widget-boton-completo">
+            <i class="fa-solid fa-comments"></i> Abrir el chat completo
+        </a>
     </details>
 </aside>
 <?php

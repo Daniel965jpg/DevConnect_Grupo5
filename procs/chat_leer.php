@@ -1,14 +1,11 @@
 <?php
-// PROCESO INTERMEDIO (GET): ABRIR CHAT Y MARCAR COMO LEÍDOS
-// Los enlaces de la lista de amigos de chat.php y del widget apuntan aquí (chat_leer.php?usuario=X).
-// Marca como leídos (leido = 1) los mensajes que ese amigo me ha enviado y redirige a la conversación.
-// Se hace en un proceso y no en la vista porque las vistas solo hacen SELECT.
+// Abre el chat y marca como leídos los mensajes recibidos
 
 session_start();
 
 if (!isset($_SESSION['usuario'])) {
     $_SESSION['error'] = 'Tienes que iniciar sesión para usar el chat.';
-    header('Location: ../vistas/foro.php');
+    header('Location: ../vistas/login.php');
     exit();
 }
 
@@ -37,5 +34,65 @@ try {
 
 // chat.php vuelve a comprobar que sois amigos antes de enseñar nada
 header('Location: ../vistas/chat.php?usuario=' . $id_amigo . '#fin');
+exit();
+?>
+procs/mensaje_eliminar.php
+<?php
+// Borrado lógico de mensajes de chat (solo los propios)
+
+session_start();
+
+if (!isset($_SESSION['usuario'])) {
+    $_SESSION['error'] = 'Tienes que iniciar sesión para usar el chat.';
+    header('Location: ../vistas/login.php');
+    exit();
+}
+
+if (!isset($_POST['id_mensaje'])  !isset($_POST['id_receptor'])) {
+    header('Location: ../vistas/chat.php');
+    exit();
+}
+
+require_once '../conexion/conexion.php';
+require_once '../includes/funciones.php';
+
+$mi_id = $_SESSION['usuario'];
+$id_mensaje = limpiarDato($_POST['id_mensaje']);
+$id_receptor = limpiarDato($_POST['id_receptor']);
+
+$volver = '../vistas/chat.php?usuario=' . $id_receptor . '#fin';
+
+try {
+    // El mensaje tiene que existir y haberlo enviado yo
+    $sql = "SELECT id_emisor FROM mensajes WHERE id_mensaje = :id_mensaje";
+    $stmt = $conexion->prepare($sql);
+    $stmt->bindParam(':id_mensaje', $id_mensaje);
+    $stmt->execute();
+    $mensaje = $stmt->fetch(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    echo "Error al comprobar el mensaje: " . $e->getMessage();
+    die();
+}
+
+// == porque el id de la sesión puede venir como texto y el de la BD como número
+if (!$mensaje  $mensaje['id_emisor'] != $mi_id) {
+    $_SESSION['error'] = 'Solo puedes eliminar tus propios mensajes.';
+    header('Location: ' . $volver);
+    exit();
+}
+
+// Una sola modificación → sin transacción. Con el id de emisor en el WHERE por seguridad
+try {
+    $sql = "UPDATE mensajes SET eliminado = 1 WHERE id_mensaje = :id_mensaje AND id_emisor = :id_emisor";
+    $stmt = $conexion->prepare($sql);
+    $stmt->bindParam(':id_mensaje', $id_mensaje);
+    $stmt->bindParam(':id_emisor', $mi_id);
+    $stmt->execute();
+} catch (PDOException $e) {
+    echo "Error al eliminar el mensaje: " . $e->getMessage();
+    die();
+}
+
+header('Location: ' . $volver);
 exit();
 ?>

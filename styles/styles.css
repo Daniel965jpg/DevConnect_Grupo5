@@ -1,868 +1,1399 @@
-/* =====================================================================
-   Índice:
-   1. Variables y base
-   2. Cabecera y barra de navegación
-   3. Contenedor y títulos
-   4. Botones
-   5. Avisos
-   6. Formularios
-   7. Foro: tarjetas, etiquetas y paginación
-   8. Pregunta: respuestas y adjuntos
-   9. Usuarios y perfil
-   10. Chat y widget flotante
-   11. Modal de login
-   12. Código (pre / code)
-   13. Móvil
-   ===================================================================== */
-
-/* ---------- 1. VARIABLES Y BASE ---------- */
+/* Estilos generales de Hexora */
+/* Variables y base */
 :root {
-    --fondo: #f5f7fb;
-    --superficie: #ffffff;
-    --borde: #dde3ee;
-    --texto: #1f2937;
-    --texto-suave: #6b7280;
-    --titulo: #0b1f4d;
-    --azul: #1e40af;
-    --azul-medio: #3b82f6;
-    --cian: #06b6d4;
-    --degradado: linear-gradient(135deg, #1e40af 0%, #3b82f6 55%, #06b6d4 100%);
-    --rojo: #b91c1c;
-    --verde: #15803d;
-    --sombra: 0 2px 8px rgba(11, 31, 77, 0.08);
-    --radio: 10px;
-    --fuente-codigo: ui-monospace, "Cascadia Code", Consolas, monospace;
+--fondo: #0f1222;
+--superficie: #171b2e;
+--superficie-2: #1e2338;
+--superficie-3: #262c45;
+--borde: rgba(255, 255, 255, 0.08);
+--borde-fuerte: rgba(255, 255, 255, 0.16);
+--texto: #e6e8f2;
+--texto-suave: #94a3b8;
+--azul: #4f6bff;
+--azul-hover: #6680ff;
+--morado: #9b5cff;
+--rojo: #f87171;
+--verde: #34d399;
+--amarillo: #fbbf24;
+--sombra: 0 2px 8px rgba(0, 0, 0, 0.25);
+--radio: 10px;
+--fuente: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
 }
-
-* {
-    box-sizing: border-box;
+/* Todos los elementos: el padding y el borde cuentan dentro del ancho, y barras de scroll finas */
+{
+box-sizing: border-box;
+scrollbar-width: thin;
+scrollbar-color: #343b5c transparent;
 }
-
 body {
-    margin: 0;
-    background: var(--fondo);
-    color: var(--texto);
-    font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
-    line-height: 1.55;
+margin: 0;
+font-family: var(--fuente);
+line-height: 1.55;
+color: var(--texto);
+background-color: var(--fondo);
+/* Fondo difuminado morado y azul (aurora), oscurecido para que el texto se lea bien */
+background-image:
+radial-gradient(ellipse 60% 55% at 15% 20%, rgba(140, 0, 200, 0.55), transparent 70%),
+radial-gradient(ellipse 55% 60% at 85% 80%, rgba(0, 20, 190, 0.60), transparent 70%),
+radial-gradient(ellipse 70% 50% at 70% 15%, rgba(60, 30, 220, 0.45), transparent 70%),
+radial-gradient(ellipse 60% 50% at 25% 90%, rgba(100, 0, 160, 0.40), transparent 70%);
+background-size: 200% 200%;
+background-attachment: fixed;
+animation: mover-fondo 14s ease-in-out infinite alternate;
 }
-
+/* Cada capa del fondo se desplaza por su lado: se ve cómo las manchas moradas y azules fluyen */
+@keyframes mover-fondo {
+0% { background-position: 0% 0%, 100% 100%, 100% 0%, 0% 100%; }
+33% { background-position: 60% 30%, 40% 80%, 30% 40%, 70% 60%; }
+66% { background-position: 100% 70%, 0% 30%, 60% 90%, 30% 10%; }
+100% { background-position: 40% 100%, 80% 0%, 0% 50%, 100% 40%; }
+}
+/* Ángulo animable para el borde degradado de la tarjeta de acceso */
+@property --angulo-borde {
+syntax: "<angle>";
+inherits: false;
+initial-value: 0deg;
+}
+@keyframes girar-borde {
+to { --angulo-borde: 360deg; }
+}
 a {
-    color: var(--azul);
+color: var(--azul-hover);
+text-decoration: none;
 }
-
 a:hover {
-    color: var(--azul-medio);
+text-decoration: underline;
 }
-
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+outline: 2px solid var(--azul);
+outline-offset: 2px;
+}
+strong {
+color: var(--texto);
+}
+::selection {
+background: var(--morado);
+color: #ffffff;
+}
 img {
-    max-width: 100%;
+max-width: 100%;
 }
-
-/* ---------- 2. CABECERA Y BARRA DE NAVEGACIÓN ---------- */
+/* Cabecera y navegación */
 .cabecera-sitio {
-    background: var(--degradado);
-    box-shadow: var(--sombra);
+background: var(--superficie);
+border-bottom: 1px solid var(--borde);
 }
-
 .barra-navegacion {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 0.75rem 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1.25rem;
+max-width: 1200px;
+margin: 0 auto;
+padding: 0.6rem 1rem;
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 0.25rem;
 }
-
 .barra-navegacion a {
-    color: #ffffff;
-    text-decoration: none;
-    font-weight: 500;
+color: var(--texto-suave);
+padding: 0.45rem 0.75rem;
+border-radius: 8px;
+font-weight: 500;
+text-decoration: none;
 }
-
 .barra-navegacion a:hover {
-    text-decoration: underline;
+color: var(--texto);
+background: var(--superficie-2);
 }
-
-/* Logo <DevConnect/>: los símbolos salen del CSS, el texto sigue siendo "DevConnect" */
-.logo-marca {
-    font-family: var(--fuente-codigo);
-    font-size: 1.35rem;
-    font-weight: 700;
-    margin-right: 0.5rem;
+.barra-navegacion a i {
+margin-right: 0.25rem;
 }
-
-.logo-marca::before {
-    content: "<";
-    color: #a5f3fc;
+/* Logo: el JPG tiene fondo negro; con mix-blend-mode: screen el negro "desaparece"
+y se ve el color de la cabecera, así que parece un PNG transparente */
+.barra-navegacion a.logo-marca {
+padding: 0;
+margin-right: 1rem;
+display: flex;
+align-items: center;
 }
-
-.logo-marca::after {
-    content: "/>";
-    color: #a5f3fc;
+.barra-navegacion a.logo-marca:hover {
+background: none;
 }
-
-.logo-marca:hover {
-    text-decoration: none;
+.logo-marca img {
+display: block;
+height: 40px;
+width: auto;
+mix-blend-mode: screen;
 }
-
-.enlace-perfil {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-left: auto;
+.barra-navegacion a.enlace-perfil {
+margin-left: auto;
+display: flex;
+align-items: center;
+gap: 0.5rem;
+padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+border: 1px solid var(--borde);
+border-radius: 999px;
+color: var(--texto);
 }
-
 .enlace-perfil img {
-    display: block;
-    width: 40px;
-    height: 40px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    border: 2px solid #ffffff;
-    box-sizing: border-box;
-    padding: 0;
-    background: #ffffff;
-    object-fit: cover;
-    object-position: center;
+width: 32px;
+height: 32px;
+border-radius: 50%;
+object-fit: cover;
 }
-
-/* La imagen por defecto (default.jpg) es 16:9 y trae un fondo gris oscuro alrededor de un círculo azul.
-   Se recorta sobre ese círculo para que no se vea un segundo aro oscuro dentro del avatar. */
+.barra-navegacion a.boton-cerrar-sesion {
+color: var(--texto-suave);
+}
+.barra-navegacion a.boton-cerrar-sesion:hover {
+color: var(--rojo);
+}
+/* La imagen por defecto (default.jpg) es 16:9 y trae un fondo gris alrededor de un círculo azul.
+object-view-box recorta sobre ese círculo para que el avatar quede limpio */
 .enlace-perfil img[src$="default.jpg"],
 .foto-usuario[src$="default.jpg"],
-.foto-perfil[src$="default.jpg"],
-.lista-amigos img[src$="default.jpg"] {
-    object-view-box: inset(16.1% 31.1%);
+.foto-perfil[src$="default.jpg"] {
+object-view-box: inset(16.1% 31.1%);
 }
-
-.boton-iniciar-sesion {
-    margin-left: auto;
-    background: #ffffff;
-    color: var(--azul);
-    border: none;
-    border-radius: 999px;
-    padding: 0.5rem 1.1rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.boton-iniciar-sesion:hover {
-    background: #e0f2fe;
-}
-
-.barra-navegacion .boton-cerrar-sesion {
-    border: 1px solid #ffffff;
-    border-radius: 999px;
-    padding: 0.35rem 0.9rem;
-}
-
-.barra-navegacion .boton-cerrar-sesion:hover {
-    background: rgba(255, 255, 255, 0.2);
-    text-decoration: none;
-}
-
-/* ---------- 3. CONTENEDOR Y TÍTULOS ---------- */
+/* Contenedor y títulos */
 .contenedor-principal {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 1.5rem 1rem 6rem;
+max-width: 1000px;
+margin: 0 auto;
+padding: 1.5rem 1rem 5rem;
 }
-
-h1, h2, h3 {
-    color: var(--titulo);
-    line-height: 1.25;
+h1,
+h2,
+h3 {
+color: var(--texto);
+line-height: 1.25;
 }
-
 h1 {
-    font-size: 1.9rem;
-    margin: 0.5rem 0 1rem;
+font-size: 1.75rem;
+margin: 0.5rem 0 1rem;
 }
-
 h2 {
-    font-size: 1.3rem;
+font-size: 1.25rem;
+margin: 0 0 0.75rem;
 }
-
-.contenedor-principal > section {
-    background: var(--superficie);
-    border: 1px solid var(--borde);
-    border-radius: var(--radio);
-    padding: 1rem 1.25rem;
-    margin-bottom: 1.25rem;
-    box-shadow: var(--sombra);
+h2 i,
+h3 i {
+color: var(--morado);
+margin-right: 0.3rem;
 }
-
-.contenedor-principal > section h2 {
-    margin-top: 0;
+p {
+margin: 0.5rem 0;
 }
-
-/* ---------- 4. BOTONES ---------- */
-/* Todos los <button> son primarios por defecto; las variantes los cambian */
+.contenedor-principal > section,
+.contenido-perfil > section {
+background: var(--superficie);
+border: 1px solid var(--borde);
+border-radius: var(--radio);
+padding: 1.25rem;
+margin: 1rem 0;
+}
+.texto-vacio {
+color: var(--texto-suave);
+font-size: 0.95rem;
+}
+/* Botones */
 button,
 .boton {
-    display: inline-block;
-    font: inherit;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    padding: 0.5rem 1rem;
-    background: var(--degradado);
-    color: #ffffff;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 0.4rem;
+font: inherit;
+font-weight: 600;
+font-size: 0.95rem;
+padding: 0.55rem 1rem;
+border-radius: 8px;
+border: 1px solid transparent;
+background: var(--azul);
+color: #ffffff;
+cursor: pointer;
+text-decoration: none;
+transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-
 button:hover,
 .boton:hover {
-    filter: brightness(1.1);
-    color: #ffffff;
+background: var(--azul-hover);
+text-decoration: none;
 }
-
 .boton-primario {
-    background: var(--degradado);
-    color: #ffffff;
+background: var(--azul);
+color: #ffffff;
 }
-
 .boton-secundario {
-    background: var(--superficie);
-    color: var(--azul);
-    border-color: var(--azul-medio);
+background: transparent;
+color: var(--texto);
+border-color: var(--borde-fuerte);
 }
-
 .boton-secundario:hover {
-    background: #eff6ff;
-    color: var(--azul);
-    filter: none;
+background: var(--superficie-2);
+border-color: var(--azul);
 }
-
 .boton-peligro {
-    background: var(--superficie);
-    color: var(--rojo);
-    border-color: var(--rojo);
+background: transparent;
+color: var(--rojo);
+border-color: rgba(248, 113, 113, 0.45);
 }
-
 .boton-peligro:hover {
-    background: var(--rojo);
-    color: #ffffff;
-    filter: none;
+background: rgba(248, 113, 113, 0.12);
 }
-
-/* Botón suelto de la página (Hacer una pregunta, Volver al foro...): separado del contenido */
-.contenedor-principal > .boton {
-    margin-bottom: 1rem;
-}
-
-/* Grupo de botones (formularios o contenedores con varios botones/enlaces): en fila, con hueco y que salten de línea */
-.grupo-botones {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.grupo-botones button,
-.grupo-botones .boton {
-    margin: 0;
-}
-
-form.grupo-botones {
-    margin: 0.5rem 0;
-}
-
 .boton-pequeno {
-    padding: 0.15rem 0.6rem;
-    font-size: 0.85rem;
+padding: 0.3rem 0.7rem;
+font-size: 0.85rem;
 }
-
-/* ---------- 5. AVISOS ---------- */
+.boton-ancho {
+width: 100%;
+}
+.grupo-botones {
+display: flex;
+flex-wrap: wrap;
+gap: 0.5rem;
+margin: 0.75rem 0;
+}
+/* Botón redondo con solo un icono (chat, solicitudes, cerrar...) */
+.boton-icono {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+width: 36px;
+height: 36px;
+padding: 0;
+border-radius: 50%;
+border: 1px solid var(--borde);
+background: var(--superficie-2);
+color: var(--texto-suave);
+flex-shrink: 0;
+}
+.boton-icono:hover {
+background: var(--superficie-3);
+color: var(--texto);
+text-decoration: none;
+}
+.boton-icono-ok:hover {
+color: var(--verde);
+}
+.boton-icono-peligro:hover {
+color: var(--rojo);
+}
+/* Avisos */
 .aviso {
-    border-radius: 8px;
-    border-left: 5px solid;
-    padding: 0.75rem 1rem;
-    margin-bottom: 1rem;
+padding: 0.7rem 1rem;
+border-radius: 8px;
+border: 1px solid;
+margin: 0 0 1rem;
 }
-
 .aviso-error {
-    background: #fef2f2;
-    border-color: var(--rojo);
-    color: #7f1d1d;
+background: rgba(248, 113, 113, 0.1);
+border-color: rgba(248, 113, 113, 0.4);
+color: #fecaca;
 }
-
 .aviso-exito {
-    background: #f0fdf4;
-    border-color: var(--verde);
-    color: #14532d;
+background: rgba(52, 211, 153, 0.1);
+border-color: rgba(52, 211, 153, 0.4);
+color: #bbf7d0;
 }
-
-.aviso-info {
-    background: #eff6ff;
-    border-color: var(--azul-medio);
-    color: var(--azul);
+/* Formularios */
+.formulario {
+display: flex;
+flex-direction: column;
+gap: 0.35rem;
 }
-
-/* ---------- 6. FORMULARIOS ---------- */
+.formulario button {
+align-self: flex-start;
+margin-top: 0.75rem;
+}
 label {
-    display: block;
-    font-weight: 600;
-    color: var(--titulo);
-    margin: 0.75rem 0 0.25rem;
+font-weight: 600;
+font-size: 0.9rem;
+color: var(--texto);
+margin-top: 0.5rem;
 }
-
 input[type="text"],
 input[type="email"],
 input[type="password"],
+input[type="search"],
 select,
 textarea {
-    width: 100%;
-    font: inherit;
-    color: var(--texto);
-    background: var(--superficie);
-    border: 1px solid var(--borde);
-    border-radius: 8px;
-    padding: 0.5rem 0.75rem;
+width: 100%;
+font: inherit;
+color: var(--texto);
+background: var(--superficie-2);
+border: 1px solid var(--borde-fuerte);
+border-radius: 8px;
+padding: 0.55rem 0.75rem;
 }
-
-input[type="file"] {
-    max-width: 100%;
+input::placeholder,
+textarea::placeholder {
+color: var(--texto-suave);
 }
-
 input:focus,
 select:focus,
 textarea:focus {
-    outline: 2px solid var(--azul-medio);
-    border-color: var(--azul-medio);
+outline: none;
+border-color: var(--azul);
 }
-
 textarea {
-    font-family: var(--fuente-codigo);
-    font-size: 0.95rem;
-    resize: vertical;
+resize: vertical;
 }
-
+select option {
+background: var(--superficie-2);
+color: var(--texto);
+}
+input[type="file"] {
+color: var(--texto-suave);
+font-size: 0.9rem;
+}
+input[type="file"]::file-selector-button {
+font: inherit;
+margin-right: 0.75rem;
+padding: 0.4rem 0.8rem;
+color: var(--texto);
+background: var(--superficie-3);
+border: 1px solid var(--borde-fuerte);
+border-radius: 8px;
+cursor: pointer;
+}
+input:-webkit-autofill {
+-webkit-text-fill-color: var(--texto);
+-webkit-box-shadow: 0 0 0 1000px var(--superficie-2) inset;
+}
 fieldset {
-    border: 1px solid var(--borde);
-    border-radius: 8px;
-    margin: 0.75rem 0;
+border: 1px solid var(--borde);
+border-radius: 8px;
+margin: 0.75rem 0;
 }
-
+legend {
+color: var(--texto-suave);
+padding: 0 0.4rem;
+}
 fieldset label {
-    font-weight: 400;
-    margin: 0.25rem 0;
+display: flex;
+align-items: center;
+gap: 0.5rem;
+font-weight: 400;
 }
-
-.formulario button {
-    margin-top: 1rem;
-    margin-right: 0.5rem;
-}
-
-/* Buscador y filtros en una fila */
+/* Buscador y filtros del foro y de usuarios */
 .formulario-filtros {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 1rem 0;
-    padding: 0.75rem;
-    background: var(--superficie);
-    border: 1px solid var(--borde);
-    border-radius: var(--radio);
+display: flex;
+flex-wrap: wrap;
+gap: 0.5rem;
+margin: 1rem 0 1.5rem;
 }
-
 .formulario-filtros input[type="text"] {
-    flex: 1 1 14rem;
-    width: auto;
+flex: 1 1 14rem;
+width: auto;
 }
-
 .formulario-filtros select {
-    flex: 0 1 12rem;
-    width: auto;
+flex: 0 1 12rem;
+width: auto;
 }
-
-/* ---------- 7. FORO: TARJETAS, ETIQUETAS Y PAGINACIÓN ---------- */
+/* Botón Cancelar bajo el formulario de pregunta: separado del botón de enviar */
+.boton-cancelar-form {
+margin-top: 1.25rem;
+}
+/* Foro: tarjetas, etiquetas y paginación */
 .tarjeta-pregunta {
-    background: var(--superficie);
-    border: 1px solid var(--borde);
-    border-left: 4px solid var(--azul-medio);
-    border-radius: var(--radio);
-    padding: 1rem 1.25rem;
-    margin-bottom: 1rem;
-    box-shadow: var(--sombra);
+background: var(--superficie);
+border: 1px solid var(--borde);
+border-radius: var(--radio);
+padding: 1rem 1.25rem;
+margin: 1rem 0;
+transition: border-color 0.15s ease;
 }
-
+.tarjeta-pregunta:hover {
+border-color: var(--borde-fuerte);
+}
 .tarjeta-pregunta h1,
-.tarjeta-pregunta h2 {
-    margin: 0 0 0.25rem;
+.tarjeta-pregunta h2,
+.tarjeta-pregunta h3 {
+margin: 0 0 0.35rem;
 }
-
-.tarjeta-pregunta h2 a {
-    color: var(--titulo);
-    text-decoration: none;
+.tarjeta-pregunta h2 a,
+.tarjeta-pregunta h3 a {
+color: var(--texto);
 }
-
-.tarjeta-pregunta h2 a:hover {
-    color: var(--azul-medio);
+.tarjeta-pregunta h2 a:hover,
+.tarjeta-pregunta h3 a:hover {
+color: var(--azul-hover);
+text-decoration: none;
 }
-
 .tarjeta-pregunta p {
-    margin: 0.25rem 0;
-    color: var(--texto-suave);
+color: var(--texto-suave);
 }
-
+.cabecera-foro {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 1rem;
+flex-wrap: wrap;
+margin-bottom: 1rem;
+}
+.cabecera-foro h1 {
+margin: 0;
+}
+.tarjeta-foro {
+transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.tarjeta-foro:hover {
+border-color: #4f6bff;
+transform: translateY(-2px);
+}
+.tarjeta-pregunta p.extracto-pregunta {
+color: #94a3b8;
+margin: 0 0 0.5rem;
+display: -webkit-box;
+-webkit-line-clamp: 2;
+line-clamp: 2;
+-webkit-box-orient: vertical;
+overflow: hidden;
+}
+.tarjeta-pregunta-compacta {
+margin: 0.6rem 0;
+padding: 0.8rem 1rem;
+background: var(--superficie-2);
+}
+.tarjeta-pregunta-compacta h3 {
+font-size: 1.02rem;
+}
+/* Fila de datos (respuestas, likes, estado) con un pequeño hueco entre cada dato */
+.datos-pregunta {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 0.4rem 0.9rem;
+font-size: 0.9rem;
+}
+.datos-pregunta i {
+margin-right: 0.2rem;
+}
 .etiqueta-categoria,
 .etiqueta-solucion,
 .etiqueta-pendiente {
-    display: inline-block;
-    font-family: var(--fuente-codigo);
-    font-size: 0.8rem;
-    border-radius: 999px;
-    padding: 0.1rem 0.6rem;
+display: inline-block;
+font-size: 0.78rem;
+font-weight: 600;
+border-radius: 999px;
+padding: 0.1rem 0.6rem;
 }
-
 .etiqueta-categoria {
-    background: #dbeafe;
-    color: var(--azul);
+background: rgba(155, 92, 255, 0.14);
+color: #c4a7ff;
 }
-
 .etiqueta-solucion {
-    background: #dcfce7;
-    color: var(--verde);
-    font-weight: 700;
+background: rgba(52, 211, 153, 0.14);
+color: var(--verde);
 }
-
 .etiqueta-pendiente {
-    background: #f3f4f6;
-    color: var(--texto-suave);
+background: rgba(148, 163, 184, 0.14);
+color: var(--texto-suave);
 }
-
 .acciones-pregunta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 0.75rem;
+margin-top: 0.75rem;
 }
-
 .acciones-pregunta form {
-    margin: 0;
+margin: 0;
 }
-
 .paginacion {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.4rem;
-    margin: 1.5rem 0;
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+gap: 0.4rem;
+margin: 1.5rem 0;
 }
-
 .paginacion a,
 .paginacion .pagina-actual {
-    min-width: 2.2rem;
-    text-align: center;
-    padding: 0.35rem 0.7rem;
-    border: 1px solid var(--borde);
-    border-radius: 8px;
-    background: var(--superficie);
-    text-decoration: none;
+min-width: 2.2rem;
+text-align: center;
+padding: 0.35rem 0.7rem;
+border: 1px solid var(--borde);
+border-radius: 8px;
+background: var(--superficie);
+color: var(--texto);
 }
-
 .paginacion a:hover {
-    border-color: var(--azul-medio);
-    background: #eff6ff;
+border-color: var(--azul);
+text-decoration: none;
 }
-
 .paginacion .pagina-actual {
-    background: var(--degradado);
-    border-color: transparent;
-    color: #ffffff;
+background: linear-gradient(135deg, var(--azul), #7c5cff);
+border-color: transparent;
+color: #ffffff;
+font-weight: 700;
 }
-
-/* ---------- 8. PREGUNTA: RESPUESTAS Y ADJUNTOS ---------- */
+/* Pregunta: respuestas, adjuntos y botón de like */
 .respuesta {
-    background: var(--superficie);
-    border: 1px solid var(--borde);
-    border-radius: var(--radio);
-    padding: 0.75rem 1rem;
-    margin-bottom: 0.75rem;
+background: var(--superficie-2);
+border: 1px solid var(--borde);
+border-radius: var(--radio);
+padding: 0.85rem 1rem;
+margin-bottom: 0.75rem;
 }
-
+/* La solución se marca con un borde verde a la izquierda, sin brillos */
 .respuesta-solucion {
-    border: 2px solid var(--verde);
-    background: #f0fdf4;
+border-left: 3px solid var(--verde);
 }
-
-.respuesta-solucion .etiqueta-solucion {
-    background: var(--verde);
-    color: #ffffff;
+.acciones-respuesta {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 0.5rem;
+margin-top: 0.5rem;
 }
-
+.acciones-respuesta form {
+margin: 0;
+}
 .lista-adjuntos {
-    list-style: none;
-    padding: 0;
-    margin: 0.5rem 0;
+list-style: none;
+padding: 0;
+margin: 0.5rem 0;
+display: flex;
+flex-wrap: wrap;
+gap: 0.6rem;
 }
-
-.lista-adjuntos li::before {
-    content: "📎 ";
+.lista-adjuntos img,
+.respuesta img,
+.tarjeta-pregunta img {
+display: block;
+max-width: 260px;
+max-height: 200px;
+border-radius: 8px;
+object-fit: cover;
+border: 1px solid var(--borde);
 }
-
-/* ---------- 9. USUARIOS Y PERFIL ---------- */
+.form-like {
+margin: 0;
+display: inline-block;
+}
+/* Botón de like con FontAwesome: corazón contorno (fa-regular) y relleno (fa-solid) con la clase .liked.
+Es el CSS acordado; solo cambia el color inactivo (#94a3b8) para que se vea bien en el tema oscuro */
+.btn-like {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+background: transparent;
+border: none;
+cursor: pointer;
+font-size: 1.1rem;
+color: #94a3b8;
+padding: 6px 10px;
+border-radius: 999px;
+transition: background-color 0.2s ease, color 0.2s ease;
+}
+.btn-like:hover {
+background-color: rgba(237, 73, 86, 0.1);
+color: #ed4956;
+}
+.btn-like:active i { transform: scale(0.85); }
+.btn-like.liked { color: #ed4956; }
+.btn-like.liked i { animation: latido-instagram 0.45s cubic-bezier(0.17, 0.89, 0.32, 1.49); }
+.like-contador { font-size: 0.95rem; font-weight: 600; }
+@keyframes latido-instagram {
+0% { transform: scale(1); }
+35% { transform: scale(1.38); }
+65% { transform: scale(0.92); }
+100% { transform: scale(1); }
+}
+/* Usuarios */
 .lista-tarjetas {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+list-style: none;
+padding: 0;
+margin: 0;
 }
-
-.lista-tarjetas li {
-    padding: 0.5rem 0;
-    border-bottom: 1px solid var(--borde);
-}
-
-.lista-tarjetas li:last-child {
-    border-bottom: none;
-}
-
 .tarjeta-usuario {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem;
-    background: var(--superficie);
-    border: 1px solid var(--borde) !important;
-    border-radius: var(--radio);
-    padding: 0.75rem 1rem !important;
-    margin-bottom: 0.6rem;
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 0.6rem;
+background: var(--superficie);
+border: 1px solid var(--borde);
+border-radius: var(--radio);
+padding: 0.75rem 1rem;
+margin-bottom: 0.6rem;
 }
-
+.tarjeta-usuario:hover {
+border-color: var(--borde-fuerte);
+}
 .tarjeta-usuario form {
-    margin: 0 0 0 auto;
+margin: 0 0 0 auto;
 }
-
 .foto-usuario,
 .foto-perfil {
-    display: block;
-    flex-shrink: 0;
-    aspect-ratio: 1 / 1;
-    box-sizing: border-box;
-    padding: 0;
-    border-radius: 50%;
-    border: 2px solid var(--borde);
-    object-fit: cover;
-    object-position: center;
+display: block;
+flex-shrink: 0;
+aspect-ratio: 1 / 1;
+border-radius: 50%;
+object-fit: cover;
+background: var(--superficie-3);
 }
-
 .foto-usuario {
-    width: 50px;
-    height: 50px;
+width: 44px;
+height: 44px;
 }
-
+/* Perfil */
+.pagina-perfil {
+display: grid;
+grid-template-columns: 280px 1fr;
+gap: 1.25rem;
+align-items: start;
+}
+.tarjeta-perfil {
+position: sticky;
+top: 1rem;
+background: var(--superficie);
+border: 1px solid var(--borde);
+border-radius: var(--radio);
+padding: 1.5rem 1.25rem;
+text-align: center;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 0.5rem;
+}
 .foto-perfil {
-    width: 120px;
-    height: 120px;
-    margin: 0 auto;
+width: 120px;
+height: 120px;
+border: 3px solid var(--superficie-3);
 }
-
-.cabecera-perfil {
-    text-align: center;
+.tarjeta-perfil h1 {
+margin: 0.5rem 0 0;
+font-size: 1.4rem;
 }
-
-.cabecera-perfil h1 {
-    margin-bottom: 0;
+.nombre-real {
+margin: 0;
+color: var(--texto-suave);
 }
-
-.contenedor-principal form button + button {
-    margin-left: 0.4rem;
+.dato-perfil {
+margin: 0;
+font-size: 0.9rem;
+color: var(--texto-suave);
+word-break: break-all;
 }
-
-/* ---------- 10. CHAT Y WIDGET FLOTANTE ---------- */
-.pagina-chat {
-    display: grid;
-    grid-template-columns: 16rem 1fr;
-    gap: 0 1.25rem;
-    align-items: start;
+.contadores-perfil {
+width: 100%;
+display: grid;
+grid-template-columns: 1fr 1fr;
+margin: 0.75rem 0;
+border-top: 1px solid var(--borde);
+border-bottom: 1px solid var(--borde);
 }
-
-.pagina-chat > h1,
-.pagina-chat > .aviso {
-    grid-column: 1 / -1;
+.contadores-perfil div {
+padding: 0.75rem 0;
+display: flex;
+flex-direction: column;
 }
-
-.lista-amigos {
-    background: var(--superficie);
-    border: 1px solid var(--borde);
-    border-radius: var(--radio);
-    padding: 0.75rem 1rem;
-    box-shadow: var(--sombra);
+.contadores-perfil div + div {
+border-left: 1px solid var(--borde);
 }
-
-.lista-amigos h2 {
-    margin-top: 0;
+.contadores-perfil strong {
+font-size: 1.35rem;
 }
-
-.lista-amigos ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+.contadores-perfil span {
+font-size: 0.8rem;
+color: var(--texto-suave);
+text-transform: uppercase;
+letter-spacing: 0.05em;
 }
-
-.lista-amigos li a {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.4rem;
-    border-radius: 8px;
-    text-decoration: none;
-    color: var(--texto);
+.estado-amistad {
+margin: 0;
+color: var(--texto-suave);
 }
-
-.lista-amigos li a:hover {
-    background: #eff6ff;
+.acciones-perfil {
+width: 100%;
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+gap: 0.5rem;
 }
-
-.lista-amigos img {
-    display: block;
-    width: 30px;
-    height: 30px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: center;
+.contenido-perfil > section:first-child {
+margin-top: 0;
 }
-
-.conversacion {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
+.lista-amigos-perfil {
+list-style: none;
+padding: 0;
+margin: 0;
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+gap: 0.6rem;
 }
-
-.mensaje {
-    max-width: 75%;
-    padding: 0.5rem 0.9rem;
-    border-radius: 14px;
-    border: 1px solid var(--borde);
-    background: var(--superficie);
+.lista-amigos-perfil li {
+display: flex;
+align-items: center;
+gap: 0.5rem;
+background: var(--superficie-2);
+border: 1px solid var(--borde);
+border-radius: var(--radio);
+padding: 0.5rem 0.6rem;
 }
-
-.mensaje p {
-    margin: 0.2rem 0;
+.amigo-perfil {
+flex: 1;
+display: flex;
+align-items: center;
+gap: 0.6rem;
+color: var(--texto);
+font-weight: 600;
+min-width: 0;
 }
-
-.mensaje form {
-    margin: 0.25rem 0 0;
+.amigo-perfil .foto-usuario {
+width: 40px;
+height: 40px;
 }
-
-.mensaje-mio {
-    align-self: flex-end;
-    background: #dbeafe;
-    border-color: #bfdbfe;
-    border-bottom-right-radius: 4px;
+/* Edición del perfil dentro de <details>: se abre y se cierra sin modal */
+.editar-perfil {
+background: var(--superficie);
+border: 1px solid var(--borde);
+border-radius: var(--radio);
+margin: 1rem 0;
+width: 100%;
+text-align: left;
 }
-
-.mensaje-otro {
-    align-self: flex-start;
-    border-bottom-left-radius: 4px;
+.editar-perfil summary {
+cursor: pointer;
+padding: 1rem 1.25rem;
+font-weight: 600;
 }
-
-.mensaje p:first-child {
-    font-size: 0.8rem;
-    color: var(--texto-suave);
+.editar-perfil summary i {
+color: var(--morado);
+margin-right: 0.3rem;
 }
-
-/* Widget flotante abajo a la derecha, sin JavaScript (<details> / <summary>) */
+.editar-perfil[open] summary {
+border-bottom: 1px solid var(--borde);
+}
+.editar-perfil .formulario {
+padding: 0.5rem 1.25rem 1.25rem;
+}
+/* Pantallas de acceso (login y registro) */
+.pagina-acceso {
+min-height: 100vh;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 1.5rem 1rem;
+}
+.tarjeta-acceso {
+width: min(420px, 100%);
+padding: 2rem 1.75rem;
+/* Borde de 2px con degradado azul y morado que gira alrededor de la caja */
+border: 2px solid transparent;
+background:
+linear-gradient(var(--superficie), var(--superficie)) padding-box,
+conic-gradient(from var(--angulo-borde), var(--azul), var(--morado), #1a1f3d 40%, var(--azul) 55%, var(--morado), var(--azul)) border-box;
+border-radius: 14px;
+box-shadow: var(--sombra);
+animation: girar-borde 6s linear infinite;
+}
+/* El logo recortado lleva fondo negro: mix-blend-mode: screen lo funde con la tarjeta */
+.logo-acceso {
+display: block;
+width: 230px;
+height: auto;
+margin: 0 auto 1.25rem;
+mix-blend-mode: screen;
+}
+.tarjeta-acceso h1 {
+margin: 0 0 0.25rem;
+text-align: center;
+font-size: 1.5rem;
+}
+.texto-acceso {
+color: var(--texto-suave);
+text-align: center;
+margin: 0.5rem 0 1.25rem;
+}
+.tarjeta-acceso .formulario button {
+align-self: stretch;
+margin-top: 1rem;
+}
+.tarjeta-acceso .formulario + .texto-acceso {
+margin: 1.25rem 0 0;
+}
+/* Registro: tarjeta más ancha con los campos en dos columnas para que quepa en la pantalla sin scroll */
+.pagina-registro {
+height: 100vh;
+min-height: 0;
+overflow: hidden;
+padding: 0.75rem 1rem;
+}
+.tarjeta-registro {
+width: min(640px, 100%);
+padding: 1rem 1.5rem 1.1rem;
+}
+.tarjeta-registro .logo-acceso {
+width: 150px;
+margin-bottom: 0.4rem;
+}
+.tarjeta-registro h1 {
+font-size: 1.3rem;
+margin: 0;
+}
+.tarjeta-registro .texto-acceso {
+margin: 0.25rem 0 0.75rem;
+}
+.tarjeta-registro .formulario {
+display: grid;
+grid-template-columns: 1fr 1fr;
+column-gap: 1rem;
+row-gap: 0.15rem;
+}
+.tarjeta-registro .formulario .boton,
+.tarjeta-registro .formulario button {
+grid-column: 1 / -1;
+margin-top: 0.6rem;
+}
+.tarjeta-registro .formulario + .texto-acceso {
+margin: 0.75rem 0 0;
+}
+/* En pantallas pequeñas no cabe en una vista: una columna y scroll normal */
+@media (max-width: 640px), (max-height: 520px) {
+.pagina-registro {
+height: auto;
+min-height: 100vh;
+overflow: visible;
+}
+.tarjeta-registro .formulario {
+grid-template-columns: 1fr;
+}
+}
+/* Chat a pantalla completa */
+/* El body ocupa justo la altura de la ventana (100vh) y no hace scroll: la cabecera se queda arriba
+y .app-chat (flex: 1) se queda con el resto, es decir, 100vh menos la cabecera.
+Así solo hacen scroll la lista de chats y la zona de mensajes */
+.pagina-chat-completa {
+height: 100vh;
+display: flex;
+flex-direction: column;
+overflow: hidden;
+}
+.app-chat {
+flex: 1;
+min-height: 0;
+display: grid;
+grid-template-columns: 340px 1fr;
+max-width: none;
+width: 100%;
+margin: 0;
+border-radius: 0;
+border: 0;
+}
+/* --- Columna izquierda --- */
+.chat-lateral {
+display: flex;
+flex-direction: column;
+min-height: 0;
+background: var(--superficie);
+border-right: 1px solid var(--borde);
+}
+.chat-lateral-cabecera {
+padding: 0.75rem 1rem;
+background: var(--superficie-2);
+border-bottom: 1px solid var(--borde);
+}
+.chat-yo {
+display: flex;
+align-items: center;
+gap: 0.6rem;
+color: var(--texto);
+}
+.chat-yo:hover {
+text-decoration: none;
+}
+.chat-yo .foto-usuario {
+width: 40px;
+height: 40px;
+}
+.chat-buscador {
+display: flex;
+align-items: center;
+gap: 0.5rem;
+margin: 0.75rem;
+padding: 0 0.75rem;
+background: var(--superficie-2);
+border: 1px solid var(--borde);
+border-radius: 8px;
+color: var(--texto-suave);
+}
+.chat-buscador input[type="search"] {
+border: none;
+background: transparent;
+padding: 0.5rem 0;
+}
+.chat-buscador a {
+color: var(--texto-suave);
+}
+.chat-pestanas {
+display: grid;
+grid-template-columns: 1fr 1fr;
+border-bottom: 1px solid var(--borde);
+}
+.chat-pestanas a {
+text-align: center;
+padding: 0.65rem 0.5rem;
+color: var(--texto-suave);
+font-weight: 600;
+border-bottom: 2px solid transparent;
+}
+.chat-pestanas a:hover {
+color: var(--texto);
+text-decoration: none;
+}
+.chat-pestanas a.activa {
+color: var(--texto);
+border-bottom-color: var(--azul);
+}
+.chat-lista {
+flex: 1;
+overflow-y: auto;
+}
+.chat-lista .texto-vacio {
+padding: 0 1rem;
+}
+.chat-lista-titulo {
+margin: 0;
+padding: 0.75rem 1rem 0.25rem;
+font-size: 0.75rem;
+font-weight: 700;
+text-transform: uppercase;
+letter-spacing: 0.06em;
+color: var(--texto-suave);
+}
+.chat-elemento {
+display: flex;
+align-items: center;
+gap: 0.75rem;
+padding: 0.65rem 1rem;
+border-bottom: 1px solid var(--borde);
+color: var(--texto);
+}
+a.chat-elemento:hover {
+background: var(--superficie-2);
+text-decoration: none;
+}
+.chat-elemento-activo {
+background: var(--superficie-3);
+}
+.chat-elemento-texto {
+flex: 1;
+min-width: 0;
+display: flex;
+flex-direction: column;
+}
+.chat-elemento-texto a {
+color: var(--texto);
+}
+/* Los textos largos se cortan con "..." para no romper la fila */
+.chat-elemento-texto span,
+.chat-elemento-texto strong {
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+.chat-elemento-texto > span,
+.chat-elemento-fila span {
+font-size: 0.88rem;
+color: var(--texto-suave);
+}
+.chat-elemento-fila {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 0.5rem;
+}
+.chat-elemento-fila small {
+color: var(--texto-suave);
+flex-shrink: 0;
+}
+.chat-elemento form {
+margin: 0;
+}
+.chat-elemento-botones {
+display: flex;
+gap: 0.35rem;
+}
+.contador-no-leidos {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+min-width: 20px;
+height: 20px;
+padding: 0 6px;
+border-radius: 999px;
+background: var(--azul);
+color: #ffffff !important;
+font-size: 0.75rem;
+font-weight: 700;
+flex-shrink: 0;
+}
+/* --- Panel derecho --- */
+.chat-panel {
+display: flex;
+flex-direction: column;
+min-height: 0;
+background: var(--fondo);
+}
+.aviso-chat {
+margin: 0.75rem 1rem 0;
+}
+.chat-bienvenida {
+flex: 1;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+text-align: center;
+padding: 2rem;
+color: var(--texto-suave);
+}
+.logo-bienvenida {
+width: 254px;
+height: auto;
+mix-blend-mode: screen;
+opacity: 0.9;
+}
+.chat-bienvenida h2 {
+margin: 1.25rem 0 0.25rem;
+}
+.chat-bienvenida p {
+max-width: 380px;
+}
+.chat-panel-cabecera {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 0.75rem;
+padding: 0.6rem 1rem;
+background: var(--superficie-2);
+border-bottom: 1px solid var(--borde);
+}
+.chat-contacto {
+display: flex;
+align-items: center;
+gap: 0.75rem;
+color: var(--texto);
+min-width: 0;
+}
+.chat-contacto:hover {
+text-decoration: none;
+}
+.chat-contacto div {
+display: flex;
+flex-direction: column;
+}
+.chat-contacto small {
+color: var(--texto-suave);
+}
+.chat-contacto .foto-usuario {
+width: 42px;
+height: 42px;
+}
+.chat-mensajes {
+flex: 1;
+overflow-y: auto;
+display: flex;
+flex-direction: column;
+gap: 0.5rem;
+padding: 1.25rem 1.5rem;
+}
+.chat-sin-mensajes {
+text-align: center;
+margin: auto;
+}
+.burbuja {
+max-width: min(70%, 560px);
+padding: 0.5rem 0.75rem 0.35rem;
+border-radius: 12px;
+word-wrap: break-word;
+}
+.burbuja p {
+margin: 0 0 0.2rem;
+}
+/* Los míos a la derecha y en morado; los del otro a la izquierda en gris azulado */
+.burbuja-mia {
+align-self: flex-end;
+background: #3b2f78;
+border-bottom-right-radius: 4px;
+}
+.burbuja-otro {
+align-self: flex-start;
+background: var(--superficie-2);
+border: 1px solid var(--borde);
+border-bottom-left-radius: 4px;
+}
+.burbuja-eliminada {
+font-style: italic;
+color: var(--texto-suave);
+}
+.burbuja-adjuntos {
+list-style: none;
+padding: 0;
+margin: 0.2rem 0 0.4rem;
+display: flex;
+flex-direction: column;
+gap: 0.4rem;
+}
+.burbuja-adjuntos a {
+color: var(--texto);
+}
+.burbuja-adjuntos img {
+display: block;
+max-width: 240px;
+max-height: 220px;
+border-radius: 8px;
+object-fit: cover;
+}
+.burbuja-pie {
+display: flex;
+align-items: center;
+justify-content: flex-end;
+gap: 0.25rem;
+font-size: 0.75rem;
+color: var(--texto-suave);
+}
+.burbuja-pie form {
+margin: 0;
+}
+.burbuja-pie time {
+margin-left: 0.25rem;
+}
+/* En las burbujas el corazón va más pequeño para no ocupar mucho */
+.burbuja-pie .btn-like {
+font-size: 0.85rem;
+padding: 2px 6px;
+}
+.burbuja-pie .like-contador {
+font-size: 0.75rem;
+}
+.boton-borrar-mensaje {
+background: transparent;
+border: none;
+padding: 2px 6px;
+font-size: 0.85rem;
+color: var(--texto-suave);
+border-radius: 999px;
+}
+.boton-borrar-mensaje:hover {
+background: rgba(248, 113, 113, 0.12);
+color: var(--rojo);
+}
+/* --- Barra para escribir --- */
+.chat-escribir {
+display: flex;
+align-items: center;
+gap: 0.5rem;
+padding: 0.65rem 1rem;
+background: var(--superficie-2);
+border-top: 1px solid var(--borde);
+}
+/* position: relative para poder colocar encima el circulito con el número de archivos */
+.boton-adjuntar {
+position: relative;
+margin: 0;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+width: 40px;
+height: 40px;
+border-radius: 50%;
+color: var(--texto-suave);
+font-size: 1.15rem;
+cursor: pointer;
+flex-shrink: 0;
+}
+.boton-adjuntar:hover {
+background: var(--superficie-3);
+color: var(--texto);
+}
+/* El input de archivos del chat se oculta entero: se abre pulsando el clip (su label) */
+.input-archivos {
+display: none;
+}
+/* Con algún archivo elegido el clip se pone azul. :has() mira si dentro del clip
+hay un contador que no esté vacío, así no hace falta tocar clases desde JavaScript */
+.boton-adjuntar:has(.badge-archivos:not(:empty)) {
+color: var(--azul);
+}
+/* Circulito con el número de archivos (lo rellena chat.js con textContent) */
+.boton-adjuntar .badge-archivos {
+position: absolute;
+top: -2px;
+right: -2px;
+min-width: 16px;
+height: 16px;
+padding: 0 4px;
+border-radius: 999px;
+background: #7c5cff;
+color: #fff;
+font-size: 0.65rem;
+line-height: 16px;
+text-align: center;
+}
+/* Sin archivos el contador está vacío y no se ve */
+.boton-adjuntar .badge-archivos:empty {
+display: none;
+}
+.chat-escribir textarea {
+flex: 1;
+resize: none;
+min-height: 42px;
+max-height: 120px;
+border-radius: 20px;
+padding: 0.55rem 1rem;
+}
+.boton-enviar {
+width: 42px;
+height: 42px;
+padding: 0;
+border-radius: 50%;
+flex-shrink: 0;
+}
+/* Widget flotante del chat */
 .widget-chat {
-    position: fixed;
-    right: 1rem;
-    bottom: 1rem;
-    width: 19rem;
-    max-width: calc(100vw - 2rem);
-    z-index: 50;
-    background: var(--superficie);
-    border: 1px solid var(--borde);
-    border-radius: var(--radio);
-    box-shadow: 0 6px 20px rgba(11, 31, 77, 0.25);
+position: fixed;
+right: 1.25rem;
+bottom: 1.25rem;
+z-index: 50;
+width: 320px;
+max-width: calc(100vw - 2rem);
 }
-
-.widget-chat summary {
-    cursor: pointer;
-    padding: 0.7rem 1rem;
-    border-radius: var(--radio);
-    background: var(--degradado);
-    color: #ffffff;
-    font-weight: 600;
-    list-style: none;
+.widget-chat > details {
+background: var(--superficie);
+border: 1px solid var(--borde-fuerte);
+border-radius: 12px;
+box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+overflow: hidden;
 }
-
-.widget-chat summary::-webkit-details-marker {
-    display: none;
+.widget-chat > details > summary {
+list-style: none;
+cursor: pointer;
+display: flex;
+align-items: center;
+gap: 0.5rem;
+padding: 0.75rem 1rem;
+font-weight: 600;
+background: var(--superficie-2);
 }
-
-.widget-chat > details[open] > summary {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
+.widget-chat > details > summary::-webkit-details-marker {
+display: none;
 }
-
-.widget-chat > details > ul {
-    list-style: none;
-    margin: 0;
-    padding: 0.5rem 0.75rem;
-    max-height: 18rem;
-    overflow-y: auto;
+.widget-chat > details > summary i {
+color: var(--morado);
 }
-
-.widget-chat > details > p,
-.widget-chat > details > a {
-    display: block;
-    margin: 0;
-    padding: 0.5rem 0.75rem;
-    font-size: 0.9rem;
+.widget-chat > details > summary .contador-no-leidos {
+margin-left: auto;
 }
-
+.widget-cabecera {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 0.6rem 1rem;
+border-top: 1px solid var(--borde);
+border-bottom: 1px solid var(--borde);
+}
+.widget-ampliar {
+font-size: 0.85rem;
+font-weight: 600;
+}
+.widget-chat ul {
+list-style: none;
+margin: 0;
+padding: 0;
+max-height: min(300px, 40vh);
+overflow-y: auto;
+}
 .widget-chat li {
-    padding: 0.4rem 0;
-    border-bottom: 1px solid var(--borde);
+border-bottom: 1px solid var(--borde);
+padding: 0.5rem 0.75rem;
 }
-
-.widget-chat li p {
-    margin: 0.1rem 0;
-    font-size: 0.85rem;
-    color: var(--texto-suave);
-    overflow-wrap: anywhere;
+.widget-amigo {
+display: flex;
+align-items: center;
+gap: 0.6rem;
+color: var(--texto);
 }
-
-.widget-chat li span {
-    font-size: 0.8rem;
-    color: var(--rojo);
-    font-weight: 600;
+.widget-amigo:hover {
+text-decoration: none;
 }
-
-.widget-chat li details summary {
-    background: none;
-    color: var(--azul);
-    padding: 0.2rem 0;
-    font-size: 0.85rem;
-    font-weight: 500;
+.widget-amigo .foto-usuario {
+width: 34px;
+height: 34px;
 }
-
-.widget-chat textarea {
-    font-size: 0.85rem;
-    margin-bottom: 0.3rem;
+.widget-amigo-texto {
+flex: 1;
+min-width: 0;
+display: flex;
+flex-direction: column;
 }
-
-/* ---------- 11. MODALES DE LOGIN Y REGISTRO (popover) ---------- */
-/* Dos popover independientes con el mismo aspecto: uno de login y otro de registro */
-#modal-login,
-#modal-registro {
-    width: min(440px, 92vw);
-    max-height: 90vh;
-    overflow-y: auto;
-    margin: auto;
-    padding: 1.25rem 1.5rem;
-    background: var(--superficie);
-    color: var(--texto);
-    border: 1px solid var(--borde);
-    border-radius: 14px;
-    box-shadow: 0 20px 50px rgba(11, 31, 77, 0.35);
+.widget-amigo-texto span {
+font-size: 0.82rem;
+color: var(--texto-suave);
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
 }
-
-#modal-login::backdrop,
-#modal-registro::backdrop {
-    background: rgba(11, 31, 77, 0.55);
-    backdrop-filter: blur(2px);
+.widget-responder summary {
+cursor: pointer;
+font-size: 0.8rem;
+color: var(--texto-suave);
+margin: 0.3rem 0 0 2.6rem;
 }
-
-/* Cuando el registro está abierto, el login (que queda debajo) se oculta para que no se vean dos modales a la vez */
-#modal-login:has(~ #modal-registro:popover-open) {
-    visibility: hidden;
+.widget-responder form {
+display: flex;
+gap: 0.4rem;
+align-items: flex-end;
+margin-top: 0.4rem;
 }
-
-#modal-login:has(~ #modal-registro:popover-open)::backdrop {
-    background: transparent;
-    backdrop-filter: none;
+.widget-responder textarea {
+font-size: 0.85rem;
+resize: none;
 }
-
-#modal-login h2,
-#modal-registro h2 {
-    margin-top: 0;
+.widget-responder .boton-enviar {
+width: 36px;
+height: 36px;
 }
-
-#modal-login form,
-#modal-registro form {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
+.widget-chat .texto-vacio {
+padding: 0 1rem;
 }
-
-#modal-login .grupo-botones,
-#modal-registro .grupo-botones {
-    margin-top: 0.75rem;
+.widget-boton-completo {
+display: flex;
+margin: 0.75rem;
 }
-
-/* Fila superior con el botón Cerrar a la derecha */
-.grupo-botones-modal {
-    justify-content: flex-end;
+/* Móvil */
+@media (max-width: 800px) {
+.pagina-perfil {
+grid-template-columns: 1fr;
 }
-
-#modal-login .grupo-botones-modal,
-#modal-registro .grupo-botones-modal {
-    margin-top: 0;
+.tarjeta-perfil {
+position: static;
 }
-
-/* ---------- 12. CÓDIGO ---------- */
-pre,
-code {
-    font-family: var(--fuente-codigo);
+/* Chat: una sola columna. Sin conversación se ve la lista; con conversación, solo la conversación
+(para volver a la lista está la X de la cabecera) */
+.app-chat {
+grid-template-columns: 1fr;
+border: none;
 }
-
-pre {
-    max-width: 100%;
-    overflow-x: auto;
-    background: #0b1f4d;
-    color: #e0f2fe;
-    padding: 0.75rem 1rem;
-    border-radius: 8px;
+.app-chat .chat-panel {
+display: none;
 }
-
-code {
-    max-width: 100%;
-    overflow-x: auto;
-    background: #e0e7ff;
-    color: var(--titulo);
-    padding: 0.1rem 0.35rem;
-    border-radius: 4px;
+.app-chat.conversacion-abierta .chat-panel {
+display: flex;
 }
-
-pre code {
-    background: none;
-    color: inherit;
-    padding: 0;
+.app-chat.conversacion-abierta .chat-lateral {
+display: none;
 }
-
-/* ---------- 13. MÓVIL ---------- */
-@media (max-width: 700px) {
-    .pagina-chat {
-        grid-template-columns: 1fr;
-    }
-
-    .mensaje {
-        max-width: 92%;
-    }
-
-    #modal-login,
-    #modal-registro {
-        padding: 1rem;
-        max-height: 85vh;
-    }
-
-    #modal-login .grupo-botones:not(.grupo-botones-modal) .boton,
-    #modal-registro .grupo-botones:not(.grupo-botones-modal) .boton {
-        flex: 1 1 100%;
-        text-align: center;
-    }
-
-    .enlace-perfil,
-    .boton-iniciar-sesion {
-        margin-left: 0;
-    }
-
-    h1 {
-        font-size: 1.5rem;
-    }
+.burbuja {
+max-width: 88%;
+}
+.barra-navegacion a.enlace-perfil {
+margin-left: 0;
+}
+h1 {
+font-size: 1.5rem;
+}
+}
+/* Quien prefiera menos movimiento no ve las animaciones */
+@media (prefers-reduced-motion: reduce) {
+body,
+.tarjeta-acceso {
+animation: none;
+}
 }
