@@ -1,14 +1,11 @@
 <?php
-// PROCESO: MARCAR RESPUESTA COMO SOLUCIÓN
-// Lo llama el botón "Marcar como solución" de vistas/pregunta.php (solo lo ve el autor de la pregunta).
-// Recibe: id_respuesta e id_pregunta.
-// Una pregunta solo puede tener una solución, así que primero se desmarca la anterior y luego se marca la nueva.
+// Marcar una respuesta como solución
 
 session_start();
 
 if (!isset($_SESSION['usuario'])) {
     $_SESSION['error'] = 'Tienes que iniciar sesión.';
-    header('Location: ../vistas/foro.php');
+    header('Location: ../vistas/login.php');
     exit();
 }
 
@@ -25,7 +22,7 @@ $id_respuesta = limpiarDato($_POST['id_respuesta']);
 $id_pregunta = limpiarDato($_POST['id_pregunta']);
 
 try {
-    // 1. La pregunta tiene que existir
+    // La pregunta tiene que existir
     $sql = "SELECT id_pregunta, id_usuario FROM preguntas WHERE id_pregunta = :id_pregunta";
     $stmt = $conexion->prepare($sql);
     $stmt->bindParam(':id_pregunta', $id_pregunta);
@@ -40,14 +37,14 @@ try {
 
     $volver = '../vistas/pregunta.php?id=' . $id_pregunta;
 
-    // 2. Solo el autor de la pregunta puede elegir la solución
+    // Solo el autor de la pregunta puede elegir la solución
     if ($pregunta['id_usuario'] != $mi_id) {
         $_SESSION['error'] = 'Solo el autor de la pregunta puede marcar la solución.';
         header('Location: ' . $volver);
         exit();
     }
 
-    // 3. La respuesta tiene que ser de ESTA pregunta (los ids ocultos se pueden cambiar a mano)
+    // La respuesta tiene que ser de ESTA pregunta
     $sql = "SELECT id_respuesta FROM respuestas WHERE id_respuesta = :id_respuesta AND id_pregunta = :id_pregunta";
     $stmt = $conexion->prepare($sql);
     $stmt->bindParam(':id_respuesta', $id_respuesta);
@@ -65,8 +62,7 @@ if (!$respuesta) {
     exit();
 }
 
-// 4. Dos UPDATE que van juntos → transacción. Si fallara el segundo, la pregunta
-//    se quedaría sin solución, así que con rollBack() se deshace también el primero.
+// Cambio de solución (transacción: desmarcar la anterior y marcar la nueva)
 try {
     $conexion->beginTransaction();
 

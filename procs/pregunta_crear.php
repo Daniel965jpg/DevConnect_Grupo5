@@ -1,14 +1,11 @@
 <?php
-// PROCESO: CREAR PREGUNTA
-// Lo llama el formulario de vistas/pregunta_form.php (modo "nueva pregunta").
-// Recibe: titulo, descripcion, id_categoria y archivos[] (opcional, varios ficheros).
-// Primero sube los ficheros y, si todos están bien, guarda la pregunta y sus adjuntos.
+// Creación de preguntas con adjuntos
 
 session_start();
 
 if (!isset($_SESSION['usuario'])) {
     $_SESSION['error'] = 'Tienes que iniciar sesión para publicar una pregunta.';
-    header('Location: ../vistas/foro.php');
+    header('Location: ../vistas/login.php');
     exit();
 }
 
@@ -28,7 +25,7 @@ $id_categoria = limpiarDato($_POST['id_categoria']);
 // Si algo falla volvemos al formulario
 $volver_error = '../vistas/pregunta_form.php';
 
-// 1. Validaciones (el required/maxlength del HTML se puede saltar)
+// Validaciones (el required/maxlength del HTML se puede saltar)
 if (empty($titulo) || empty($descripcion) || empty($id_categoria)) {
     $_SESSION['error'] = 'El título, la descripción y la categoría son obligatorios.';
     header('Location: ' . $volver_error);
@@ -67,8 +64,7 @@ if (!$categoria) {
     exit();
 }
 
-// 2. Subir los adjuntos (si hay). Con name="archivos[]" PHP agrupa los datos por campo,
-//    así que montamos a mano el array de cada fichero para pasárselo a subirArchivo().
+// Subida de adjuntos
 $extensiones_permitidas = array('jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'txt', 'zip');
 $tamano_maximo = 2 * 1024 * 1024; // 2 MB
 $subidos = array();
@@ -105,9 +101,7 @@ if (isset($_FILES['archivos'])) {
     }
 }
 
-// 3. Guardar en la BD.
-//    Sin adjuntos es un único INSERT → sin transacción.
-//    Con adjuntos son varios INSERT encadenados (pregunta + adjuntos) → transacción.
+// Guardado en la BD (transacción si hay adjuntos)
 $hay_adjuntos = false;
 if (count($subidos) > 0) {
     $hay_adjuntos = true;

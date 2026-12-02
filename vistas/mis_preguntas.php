@@ -1,14 +1,11 @@
 <?php
-// VISTA: MIS PREGUNTAS
-// Privada (hace falta sesión). Lista las preguntas que ha publicado el usuario logueado
-// con su categoría, si están resueltas y cuántas respuestas tienen.
-// Desde aquí se puede ver, editar (pregunta_form.php?id=X) o eliminar (../procs/pregunta_eliminar.php).
+// Preguntas del usuario, con opciones de editar y eliminar
 
 session_start();
 
 if (!isset($_SESSION['usuario'])) {
     $_SESSION['error'] = 'Tienes que iniciar sesión para ver tus preguntas.';
-    header('Location: foro.php');
+    header('Location: login.php');
     exit();
 }
 
@@ -42,23 +39,17 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DevConnect - Mis preguntas</title>
+    <title>Hexora - Mis preguntas</title>
+    <link rel="icon" type="image/png" href="../img/favicon_hexora.png?v=2">
+    <!-- FontAwesome por CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="../styles/styles.css">
 </head>
 <body>
     <?php require_once 'componentes/header.php'; ?>
 
     <main class="contenedor-principal">
-        <?php
-        if (isset($_SESSION['error'])) {
-            echo "<div class='aviso aviso-error'>" . $_SESSION['error'] . "</div>";
-            unset($_SESSION['error']);
-        }
-        if (isset($_SESSION['exito'])) {
-            echo "<div class='aviso aviso-exito'>" . $_SESSION['exito'] . "</div>";
-            unset($_SESSION['exito']);
-        }
-        ?>
+        <?php require_once 'componentes/avisos.php'; ?>
 
         <h1>Mis preguntas</h1>
 
