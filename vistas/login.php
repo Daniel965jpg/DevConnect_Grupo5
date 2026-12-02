@@ -31,10 +31,10 @@ if (isset($_SESSION['usuario'])) {
 
         <form action="../procs/login.php" method="POST" class="formulario">
             <label for="login-correo">Correo</label>
-            <input type="email" id="login-correo" name="correo" maxlength="150" required>
+            <input type="email" id="login-correo" name="correo" maxlength="150">
 
             <label for="login-contrasena">Contraseña</label>
-            <input type="password" id="login-contrasena" name="contrasena" required>
+            <input type="password" id="login-contrasena" name="contrasena">
 
             <button type="submit" class="boton boton-primario">Entrar</button>
         </form>

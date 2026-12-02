@@ -117,7 +117,7 @@ if (isset($_SESSION['usuario'])) {
                         <summary>Responder</summary>
                         <form action="../procs/chat_enviar.php" method="POST">
                             <input type="hidden" name="id_receptor" value="<?php echo $amigo_widget['id_usuario']; ?>">
-                            <textarea name="contenido" maxlength="250" rows="2" required></textarea>
+                            <textarea name="contenido" maxlength="250" rows="2"></textarea>
                             <button type="submit" class="boton-enviar" title="Enviar"><i class="fa-solid fa-paper-plane"></i></button>
                         </form>
                     </details>

@@ -260,7 +260,7 @@ if ($mi_id == $pregunta['id_usuario']) {
                 <input type="hidden" name="MAX_FILE_SIZE" value="2097152">
 
                 <label for="contenido">Respuesta (máximo 500 caracteres)</label>
-                <textarea id="contenido" name="contenido" maxlength="500" rows="5" required></textarea>
+                <textarea id="contenido" name="contenido" maxlength="500" rows="5"></textarea>
 
                 <label for="archivos">Adjuntos (opcional)</label>
                 <input type="file" id="archivos" name="archivos[]" multiple>

@@ -31,19 +31,19 @@ if (isset($_SESSION['usuario'])) {
 
         <form action="../procs/registro.php" method="POST" class="formulario">
             <label for="registro-username">Nombre de usuario</label>
-            <input type="text" id="registro-username" name="username" maxlength="30" required>
+            <input type="text" id="registro-username" name="username" maxlength="30">
 
             <label for="registro-nombre">Nombre real</label>
-            <input type="text" id="registro-nombre" name="nom_real" maxlength="100" required>
+            <input type="text" id="registro-nombre" name="nom_real" maxlength="100">
 
             <label for="registro-correo">Correo</label>
-            <input type="email" id="registro-correo" name="correo" maxlength="150" required>
+            <input type="email" id="registro-correo" name="correo" maxlength="150">
 
             <label for="registro-contrasena">Contraseña (mínimo 8 caracteres)</label>
-            <input type="password" id="registro-contrasena" name="contrasena" minlength="8" required>
+            <input type="password" id="registro-contrasena" name="contrasena" minlength="8">
 
             <label for="registro-contrasena2">Repite la contraseña</label>
-            <input type="password" id="registro-contrasena2" name="contrasena2" minlength="8" required>
+            <input type="password" id="registro-contrasena2" name="contrasena2" minlength="8">
 
             <button type="submit" class="boton boton-primario">Registrarme</button>
         </form>

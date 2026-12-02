@@ -117,13 +117,13 @@ if ($editando) {
             <input type="hidden" name="MAX_FILE_SIZE" value="2097152">
 
             <label for="titulo">Título</label>
-            <input type="text" id="titulo" name="titulo" maxlength="150" value="<?php echo $titulo; ?>" required>
+            <input type="text" id="titulo" name="titulo" maxlength="150" value="<?php echo $titulo; ?>">
 
             <label for="descripcion">Descripción</label>
-            <textarea id="descripcion" name="descripcion" rows="8" required><?php echo $descripcion; ?></textarea>
+            <textarea id="descripcion" name="descripcion" rows="8"><?php echo $descripcion; ?></textarea>
 
             <label for="id_categoria">Categoría</label>
-            <select id="id_categoria" name="id_categoria" required>
+            <select id="id_categoria" name="id_categoria">
                 <option value="">Elige una categoría</option>
                 <?php foreach ($categorias as $cat) { ?>
                     <option value="<?php echo $cat['id_categoria']; ?>" <?php if ($id_categoria == $cat['id_categoria']) { echo 'selected'; } ?>>

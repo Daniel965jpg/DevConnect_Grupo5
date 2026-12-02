@@ -151,13 +151,13 @@ try {
                             <input type="hidden" name="MAX_FILE_SIZE" value="2097152">
 
                             <label for="username">Nombre de usuario</label>
-                            <input type="text" id="username" name="username" maxlength="30" value="<?php echo $perfil['username']; ?>" required>
+                            <input type="text" id="username" name="username" maxlength="30" value="<?php echo $perfil['username']; ?>">
 
                             <label for="nom_real">Nombre real</label>
-                            <input type="text" id="nom_real" name="nom_real" maxlength="100" value="<?php echo $perfil['nom_real']; ?>" required>
+                            <input type="text" id="nom_real" name="nom_real" maxlength="100" value="<?php echo $perfil['nom_real']; ?>">
 
                             <label for="correo">Correo</label>
-                            <input type="email" id="correo" name="correo" maxlength="150" value="<?php echo $perfil['correo']; ?>" required>
+                            <input type="email" id="correo" name="correo" maxlength="150" value="<?php echo $perfil['correo']; ?>">
 
                             <label for="foto">Nueva foto de perfil (opcional: jpg, jpeg, png o gif)</label>
                             <input type="file" id="foto" name="foto" accept=".jpg,.jpeg,.png,.gif">
